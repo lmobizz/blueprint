@@ -1788,6 +1788,17 @@ body.dark-mode .bp-more-card{background:var(--paper2)}
   .hero-side .hero-date{display:none}
 }
 
+/* ── v06: Money: cash-at-home reserve + "Ready to move by …" projection ── */
+.fin-grid.fin-today{grid-template-columns:repeat(2,minmax(0,1fr))}
+.fin-kpi-reserve{border-style:dashed}
+.fin-kpi-tag{font:600 9.5px var(--font-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);border:1px solid var(--line);
+  border-radius:999px;padding:2px 7px;margin-left:8px;vertical-align:middle}
+.fin-kpi-gap{font-size:12px;color:var(--ink2);margin-top:6px}
+.fin-kpi-gap b{color:var(--ink)}
+/* fix: Goal progress rows reuse .fb-top, whose grid-area belongs to budget rows only */
+.fp-row .fb-top{grid-area:auto}
+.fp-row{grid-template-columns:1fr}
+
 </style>
 </head>
 <body>
@@ -6983,11 +6994,12 @@ window.addEventListener('beforeunload',e=>{
     const home = wb.Sheets['Home'], fc = wb.Sheets['Forecast'], bud = wb.Sheets['Budget'];
     need(home && fc && bud, 'This doesn\'t look like your financial model (missing Home, Forecast or Budget sheet).');
 
-    // Home KPI blocks: title row, then label / value / note rows across B,D,F,H,J,L
+    // Home KPI blocks: title row, then label / value / note rows across B,D,F,H,J,L,N
+    // (N = "Cash at home (reserve)" from model v4.13; empty in other blocks, so filtered out)
     const block = title => {
       const r = findRow(home, B, t => t.startsWith(title));
       if(r < 0) return [];
-      return [B, D_, F, H, J, L].map(c => ({
+      return [B, D_, F, H, J, L, N].map(c => ({
         label: txt(home, c, r+1), text: txt(home, c, r+2), v: val(home, c, r+2), note: txt(home, c, r+3)
       })).filter(k => k.label);
     };
@@ -7151,9 +7163,17 @@ window.addEventListener('beforeunload',e=>{
   const tone = s => /^\s*⚠|over|above|below/i.test(s) ? 'warn' : /^\s*✔|on track|under|within|ready/i.test(s) ? 'good' : '';
   const kpi = k => {
     const pct = typeof k.v === 'number' && /%$/.test(k.text) && k.v >= 0 && k.v <= 1.5;
-    return `<div class="fin-kpi"><div class="fin-kpi-l">${escT(k.label)}</div><div class="fin-kpi-v">${escT(k.text)}</div>
+    // e.g. "Today: $5,711 of $19,500 needed · projected $25,252 by then" (Ready to move by …?)
+    const m = /Today:\s*\$([\d,]+)\s+of\s+\$([\d,]+)/i.exec(k.note || '');
+    const have = m ? +m[1].replace(/,/g,'') : 0, need = m ? +m[2].replace(/,/g,'') : 0;
+    const isProjection = /\bby\b/i.test(k.label) && /on track|behind|off track/i.test(k.text);
+    const reserve = /cash at home|reserve/i.test(k.label);
+    return `<div class="fin-kpi${reserve ? ' fin-kpi-reserve' : ''}"><div class="fin-kpi-l">${escT(k.label)}</div>
+      <div class="fin-kpi-v">${escT(k.text)}${isProjection ? '<span class="fin-kpi-tag">projected</span>' : ''}</div>
       ${pct ? `<div class="fin-bar"><div style="width:${Math.min(100, k.v*100)}%"></div></div>` : ''}
-      ${k.note ? `<div class="fin-kpi-n">${escT(k.note)}</div>` : ''}</div>`;
+      ${m && need ? `<div class="fin-bar"><div style="width:${Math.min(100, have/need*100)}%"></div></div>
+        <div class="fin-kpi-gap">${have >= need ? '✔ Covered today' : `Today: ${money(have)} of ${money(need)} · <b>${money(need - have)} to go</b>`}</div>` : ''}
+      ${k.note ? `<div class="fin-kpi-n">${escT(m ? k.note.replace(/^Today:[^·]*·\s*/i, '') : k.note)}</div>` : ''}</div>`;
   };
 
   function chartHTML(s){
@@ -7297,7 +7317,7 @@ window.addEventListener('beforeunload',e=>{
 
       <!-- 3. Where you stand today -->
       <h3 class="fin-h" data-rail="1">Today</h3>
-      <div class="fin-grid" data-rail="2">${s.today.slice(1).map(kpi).join('')}</div>
+      <div class="fin-grid fin-today" data-rail="2">${s.today.slice(1).map(kpi).join('')}</div>
 
       ${s.plan.length ? `<h3 class="fin-h">Monthly plan</h3><div class="fin-grid">${s.plan.map(kpi).join('')}</div>` : ''}
 
