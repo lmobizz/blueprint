@@ -1757,6 +1757,20 @@ body.dark-mode .bp-more-card{background:var(--paper2)}
 }
 @media (min-width:1100px){ .goals-grid .macro-tl-card.wide .tl2{max-width:none} }
 
+/* ── v04 rev 4: Goals rows at 50 / 50 ─────────────────────── */
+@media (min-width:1100px){
+  .goals-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+}
+/* with half the page, the timeline has room for title | track side by side again */
+@media (min-width:1300px){
+  .goals-grid .tl2{--lab:minmax(160px,36%)}
+  .goals-grid .tl2-axis,.goals-grid .tl2-row{grid-template-columns:var(--lab) 1fr}
+  .goals-grid .tl2-axis>div:first-child{display:block}
+  .goals-grid .tl2-label{padding:.5rem .6rem}
+  .goals-grid .tl2-track{margin:0;height:40px}
+  .goals-grid .tl2-tray-row{flex-direction:row;align-items:center}
+}
+
 </style>
 </head>
 <body>
@@ -2676,7 +2690,9 @@ function save(){
   updateBackupStatus('Saving...');
   // debounce cloud saves to avoid hammering on rapid changes
   clearTimeout(saveTimer);
+  window._bpSavePending=true;
   saveTimer=setTimeout(async()=>{
+    window._bpSavePending=false;
     if(!currentUser||!sbClient){updateBackupStatus('Not connected');return;}
     try{
       // write to localStorage cache immediately
@@ -2774,6 +2790,7 @@ async function loadFromCloud(){
 }
 
 function applyData(cloud){
+  D._savedAt=cloud._savedAt||0; // v04: track the version this copy holds (stale-copy guard)
   D.story=cloud.story||[];
   D.todos=cloud.todos||[];
   D.people=cloud.people||[];
@@ -2821,11 +2838,12 @@ function applyData(cloud){
     personal:['Athletic & Fitness','Relationships','Personal Passions','Investments'],
     professional:['Current Company: BCG','Learning & Development','Side Business / Secondary Income']
   };
+  // v04 fix: starter buckets are only for a brand-new, empty side. Previously any deleted
+  // starter bucket was re-created (and saved) on every load, so deletes never stuck.
   for(const[bk,subs] of Object.entries(defaults)){
     if(!D.goals[bk])D.goals[bk]={};
-    for(const sub of subs){
-      if(!D.goals[bk][sub]){D.goals[bk][sub]={_goals:[]};needsSave=true;}
-    }
+    if(Object.keys(D.goals[bk]).length)continue;
+    for(const sub of subs){D.goals[bk][sub]={_goals:[]};needsSave=true;}
   }
   if(needsSave) save();
   // restore API key into memory
@@ -7450,6 +7468,32 @@ window.addEventListener('beforeunload',e=>{
   }
   applySplits();
   WIDE.addEventListener('change', applySplits);
+
+  /* ── stale-copy guard (v04) ──
+     Your data is one document, and the last save wins. A copy left open (phone app in
+     the background, an old desktop tab) still holds its old version and would overwrite
+     newer changes, which is how deleted things "come back". So when you return to a copy,
+     and every 5 minutes while it's open, check the cloud and load anything newer first.
+     It never interrupts a save in progress or a field you're typing in. */
+  async function refreshIfStale(){
+    try{
+      if(typeof sbClient === 'undefined' || !sbClient || typeof currentUser === 'undefined' || !currentUser) return;
+      if(window._bpSavePending) return;
+      const a = document.activeElement;
+      if(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;
+      const {data} = await sbClient.from('blueprint_data').select('data').eq('user_id', currentUser.id).single();
+      const cloudAt = data?.data?._savedAt || 0;
+      if(cloudAt > (D._savedAt || 0) && !window._bpSavePending && typeof loadFromCloud === 'function') await loadFromCloud();
+    }catch(e){ /* offline or signed out: try again later */ }
+  }
+  window.refreshIfStale = refreshIfStale;
+  let hiddenAt = 0;
+  document.addEventListener('visibilitychange', () => {
+    if(document.hidden){ hiddenAt = Date.now(); return; }
+    if(Date.now() - hiddenAt > 20000) refreshIfStale();
+  });
+  window.addEventListener('pageshow', e => { if(e.persisted) refreshIfStale(); });   // iOS restores from memory
+  setInterval(() => { if(!document.hidden) refreshIfStale(); }, 5 * 60 * 1000);
 
   /* ── offline support (only on the real https site, not in local previews) ── */
   if('serviceWorker' in navigator && location.protocol === 'https:'){
