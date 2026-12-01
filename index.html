@@ -1635,6 +1635,128 @@ body.dark-mode .bp-more-card{background:var(--paper2)}
 .lc-cell.lc-urgent{color:var(--rose);font-weight:600}
 .lc-flag{font-size:8px;vertical-align:middle;margin-left:2px}
 
+/* ── 9. WIDE DESKTOP LAYOUT: main column + right rail (v04) ─────
+   Only at ≥1100px. Below that, v02.js puts every widget back where it was. */
+@media (min-width:1100px){
+  :root{--page-max:1600px;--gutter:40px;--rail:360px}
+  .hero,.page-wrap{max-width:var(--page-max);padding-left:var(--gutter);padding-right:var(--gutter)}
+  nav{padding-left:var(--gutter);padding-right:var(--gutter)}
+
+  .bp-split{display:grid;grid-template-columns:minmax(0,1fr) var(--rail);gap:28px;align-items:start;
+    max-width:var(--page-max);margin:0 auto;padding:0 var(--gutter)}
+  .bp-split.inner{padding:0;max-width:none}
+  .bp-main{min-width:0}
+  .bp-main>.hero,.bp-main>.page-wrap{max-width:none;padding-left:0;padding-right:0}
+  .bp-rail{display:flex;flex-direction:column;gap:14px;min-width:0}
+  .bp-rail>*{margin-top:0!important;margin-bottom:0!important}
+  /* Overview: ~2/3 main · ~1/3 rail; the greeting sits above, full width */
+  [data-bp-split="overview"]{grid-template-columns:minmax(0,2fr) minmax(360px,1fr);gap:32px}
+  [data-bp-split="overview"] .bp-main>.page-wrap{padding-bottom:4rem}
+
+  /* To-Do: Filter · tasks · rail, all starting at the same height */
+  .todo-layout.has-rail{grid-template-columns:240px minmax(0,1fr) var(--rail);gap:22px}
+  .todo-layout.has-rail .todo-sidebar{position:sticky;top:76px}
+
+  /* Journey: mirrored — Log an entry + affirmations on the narrow LEFT, narrative + entries on the wide right */
+  [data-bp-split="story"]{grid-template-columns:minmax(360px,1fr) minmax(0,2fr);gap:32px}
+  [data-bp-split="story"] .bp-rail{order:-1}
+  [data-bp-split="story"] .story-layout-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+  [data-bp-split="story"] .story-layout-3 .story-col.reflections{grid-column:auto}
+  [data-bp-split="story"] .log-entry-head{flex-direction:column;align-items:flex-start}
+  [data-bp-split="story"] .log-type{width:100%}
+  [data-bp-split="story"] .log-type-btn{flex:1;padding:7px 6px}
+  [data-bp-split="story"] .log-entry-foot{flex-direction:column;align-items:stretch}
+  [data-bp-split="story"] .log-entry-foot .form-submit{margin-bottom:0}
+  .eoy-qs{grid-template-columns:repeat(2,minmax(0,1fr))}
+
+  /* Money rail */
+  .fin-split .bp-rail .fin-h{margin-top:0}
+  .fin-split .bp-rail .fin-grid{grid-template-columns:1fr 1fr}
+  .fin-split .bp-rail .fq-form{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .fin-split .bp-rail .fq-form #fq-payee,.fin-split .bp-rail .fq-form .fq-note,.fin-split .bp-rail .fq-form .form-submit{grid-column:1/-1}
+  .fin-split .bp-rail .fq-form .fin-dir{width:100%;display:flex}
+  .fin-split .bp-rail .fin-kpi-v{font-size:1.35rem}
+  .fin-split .bp-main .fin-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+
+  /* Goals & People simply get the width */
+  .buckets{gap:22px}
+  .macro-timelines{gap:22px}
+
+  /* keep paragraphs readable on wide screens */
+  .mq-text,.narrative-text,.why-manifesto,.eoy-sub,.hero-sub,.entry-body,.tl2-d-note{max-width:78ch}
+}
+@media (min-width:1500px){
+  :root{--rail:380px}
+  .fin-split .bp-main .fin-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+/* rail cards: stack item actions under the text so titles get the full width */
+@media (min-width:1100px){
+  .bp-rail .idf-item{flex-wrap:wrap;align-items:flex-start}
+  .bp-rail .idf-item-main{flex:1 1 calc(100% - 40px)}
+  .bp-rail .idf-item-actions{flex-basis:100%;justify-content:flex-end;padding-top:6px;border-top:1px dashed var(--line)}
+  .bp-rail .idf-add-form{grid-template-columns:1fr 1fr}
+}
+@media (min-width:1100px){
+  .bp-rail .habit-today-item{flex-wrap:wrap;row-gap:2px}
+  .bp-rail .ht-source{order:5;flex-basis:100%;max-width:none;margin-left:25px;background:none;padding:0;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+
+/* ── v04 rev 3: Money ⅔/⅓, Goals rows (list | its timeline) ─── */
+@media (min-width:1100px){
+  .fin-split{grid-template-columns:minmax(0,2fr) minmax(360px,1fr);gap:32px}
+  .fin-split .bp-main .fin-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+
+  .goals-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(360px,1fr);gap:24px 32px;align-items:start}
+  .goals-grid>.buckets,.goals-grid>.macro-timelines{display:contents}
+  .goals-grid .bucket.personal{order:1}
+  .goals-grid #macro-tl-personal{order:2}
+  .goals-grid .bucket.professional{order:3}
+  .goals-grid #macro-tl-professional{order:4}
+  .goals-grid .macro-tl-card{margin:0}
+  .goals-grid .tl2{--lab:minmax(120px,40%)}
+  .goals-grid .tl2-legend{display:none}
+}
+@media (min-width:1100px){
+  /* in the ⅓ column, stack each goal's title above its track (like the phone layout) */
+  .goals-grid .tl2-axis,.goals-grid .tl2-row{grid-template-columns:1fr}
+  .goals-grid .tl2-axis>div:first-child{display:none}
+  .goals-grid .tl2-label{padding:.55rem .5rem 0}
+  .goals-grid .tl2-track{margin:0 .5rem;height:34px}
+  .goals-grid .tl2-detail{margin:.1rem .25rem .6rem}
+  .goals-grid .tl2-tray-row{flex-direction:column;align-items:stretch;gap:6px}
+}
+@media (min-width:1100px){
+  /* Quick add in the rail: amount + date on one row, then payee, category + account, note, add */
+  .fin-split .bp-rail .fq-form .fin-dir{order:0}
+  .fin-split .bp-rail .fq-form #fq-amount{order:1}
+  .fin-split .bp-rail .fq-form #fq-date{order:2}
+  .fin-split .bp-rail .fq-form #fq-payee{order:3}
+  .fin-split .bp-rail .fq-form #fq-cat{order:4}
+  .fin-split .bp-rail .fq-form #fq-account{order:5}
+  .fin-split .bp-rail .fq-form .fq-note{order:6}
+  .fin-split .bp-rail .fq-form .form-submit{order:7}
+}
+
+/* ── v04: ⇔ widen a Goals timeline to the full row ─────────── */
+.tl-widen-btn{display:none;background:none;border:none;cursor:pointer;font-size:14px;color:var(--ink3);padding:2px 6px;border-radius:4px;line-height:1}
+.tl-widen-btn:hover{color:var(--gold);background:rgba(184,134,11,.1)}
+@media (min-width:1100px){
+  .tl-widen-btn{display:inline-block}
+  .goals-grid .macro-tl-card.wide .tl-widen-btn{color:var(--gold)}
+  .goals-grid .macro-tl-card.wide{grid-column:1/-1}
+  .goals-grid:has(#macro-tl-personal.wide) .bucket.personal{grid-column:1/-1}
+  .goals-grid:has(#macro-tl-professional.wide) .bucket.professional{grid-column:1/-1}
+  /* widened: back to title | track side by side, with room for the legend */
+  .goals-grid .macro-tl-card.wide .tl2{--lab:minmax(200px,28%)}
+  .goals-grid .macro-tl-card.wide .tl2-axis,.goals-grid .macro-tl-card.wide .tl2-row{grid-template-columns:var(--lab) 1fr}
+  .goals-grid .macro-tl-card.wide .tl2-axis>div:first-child{display:block}
+  .goals-grid .macro-tl-card.wide .tl2-label{padding:.5rem .6rem}
+  .goals-grid .macro-tl-card.wide .tl2-track{margin:0;height:40px}
+  .goals-grid .macro-tl-card.wide .tl2-legend{display:flex}
+  .goals-grid .macro-tl-card.wide .tl2-tray-row{flex-direction:row;align-items:center}
+}
+@media (min-width:1100px){ .goals-grid .macro-tl-card.wide .tl2{max-width:none} }
+
 </style>
 </head>
 <body>
@@ -1899,12 +2021,14 @@ body.dark-mode .bp-more-card{background:var(--paper2)}
       </div>
       <button class="expand-btn" id="goals-expand-btn" onclick="toggleGoalsFullscreen()">⛶ Expand</button>
     </div>
+    <div class="goals-grid"><!-- v04: on wide screens, Personal | timeline, then Professional | timeline -->
     <div class="buckets" id="buckets-container"></div>
     <div class="macro-timelines">
       <div class="macro-tl-card personal" id="macro-tl-personal">
         <div class="macro-tl-header" onclick="toggleMacroTimeline('personal')">
           <span class="macro-tl-icon">🌱</span>
           <span class="macro-tl-title">Timeline</span>
+          <button class="tl-widen-btn" onclick="event.stopPropagation();toggleTlWide('personal')" title="Widen: give this timeline the full width" aria-label="Widen timeline">⇔</button>
           <button class="tl-fullscreen-btn" onclick="event.stopPropagation();openTimelineFullscreen('personal')" title="Fullscreen view">⛶</button>
           <span class="macro-tl-chev" id="macro-chev-personal">▶</span>
         </div>
@@ -1914,12 +2038,14 @@ body.dark-mode .bp-more-card{background:var(--paper2)}
         <div class="macro-tl-header" onclick="toggleMacroTimeline('professional')">
           <span class="macro-tl-icon">🚀</span>
           <span class="macro-tl-title">Timeline</span>
+          <button class="tl-widen-btn" onclick="event.stopPropagation();toggleTlWide('professional')" title="Widen: give this timeline the full width" aria-label="Widen timeline">⇔</button>
           <button class="tl-fullscreen-btn" onclick="event.stopPropagation();openTimelineFullscreen('professional')" title="Fullscreen view">⛶</button>
           <span class="macro-tl-chev" id="macro-chev-professional">▶</span>
         </div>
         <div class="macro-tl-body" id="macro-body-professional"></div>
       </div>
     </div>
+    </div><!-- /goals-grid -->
   </div>
 </div>
 
@@ -2880,7 +3006,8 @@ function toggleIdf(){
 
 function restoreIdfState(){
   const saved=localStorage.getItem('bp_idf_open');
-  if(saved==='1'){
+  // v04: in the wide layout it lives in the right rail, so start open unless you collapsed it
+  if(saved==='1'||(saved===null&&window.matchMedia('(min-width:1100px)').matches)){
     const body=document.getElementById('idf-body');
     const chev=document.getElementById('idf-chev');
     if(body){body.classList.add('open');if(chev)chev.classList.add('open');renderIdf();}
@@ -3773,10 +3900,24 @@ function toggleMacroTimeline(bucket){
   localStorage.setItem('bp_macro_tl_'+bucket, isOpen?'0':'1');
 }
 
+// v04: ⇔ widen — on wide screens the timeline (and its list) take the full row width
+function toggleTlWide(bucket){
+  const card=document.getElementById('macro-tl-'+bucket); if(!card)return;
+  const wide=card.classList.toggle('wide');
+  try{localStorage.setItem('bp_tl_wide_'+bucket,wide?'1':'0');}catch(e){}
+  const body=document.getElementById('macro-body-'+bucket);
+  if(wide&&body&&!body.classList.contains('open'))toggleMacroTimeline(bucket); else renderMacroTimeline(bucket);
+  card.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function restoreTlWide(){
+  ['personal','professional'].forEach(b=>{let v=null;try{v=localStorage.getItem('bp_tl_wide_'+b);}catch(e){}
+    document.getElementById('macro-tl-'+b)?.classList.toggle('wide',v==='1');});
+}
 function initMacroTimelines(){
+  restoreTlWide();
   ['personal','professional'].forEach(bucket=>{
     const saved=localStorage.getItem('bp_macro_tl_'+bucket);
-    if(saved==='1'){
+    if(saved==='1'||(saved===null&&window.matchMedia('(min-width:1100px)').matches)){
       const body=document.getElementById('macro-body-'+bucket);
       const chev=document.getElementById('macro-chev-'+bucket);
       const header=document.querySelector(`#macro-tl-${bucket} .macro-tl-header`);
@@ -7119,12 +7260,12 @@ window.addEventListener('beforeunload',e=>{
         <tbody>${s.forecast.scen.map(x => `<tr class="${x.name.includes(s.forecast.scenario) && x.name.startsWith(/move/i.test(s.forecast.path) ? 'Move' : 'Stay') ? 'sel' : ''}"><td>${escT(x.name)}</td><td>${short$(x.a25)}</td><td>${short$(x.a27)}</td><td>${short$(x.a30)}</td><td>${short$(x.y2036)}</td><td>${escT(x.goalYear)}</td></tr>`).join('')}</tbody></table></div></section>` : ''}
 
       <!-- 3. Where you stand today -->
-      <h3 class="fin-h">Today</h3>
-      <div class="fin-grid">${s.today.slice(1).map(kpi).join('')}</div>
+      <h3 class="fin-h" data-rail="1">Today</h3>
+      <div class="fin-grid" data-rail="2">${s.today.slice(1).map(kpi).join('')}</div>
 
       ${s.plan.length ? `<h3 class="fin-h">Monthly plan</h3><div class="fin-grid">${s.plan.map(kpi).join('')}</div>` : ''}
 
-      ${s.warnings.length ? `<section class="fin-card"><div class="fin-card-h"><h3>Monthly checks</h3>
+      ${s.warnings.length ? `<section class="fin-card" data-rail="3"><div class="fin-card-h"><h3>Monthly checks</h3>
         <span class="fin-sub">${s.warnings.filter(w => tone(w.status) === 'warn').length} need attention</span></div>
         <div class="fw-list">${s.warnings.map(w => `<div class="fw-row"><span>${escT(w.name)}</span><span class="fin-chip ${tone(w.status)}">${escT(w.status)}</span></div>`).join('')}</div></section>` : ''}
 
@@ -7132,7 +7273,7 @@ window.addEventListener('beforeunload',e=>{
       ${budgetHTML(s.budget)}`;
 
     root.innerHTML = dash + `
-      <section class="fin-card fin-quick" id="fin-quick">
+      <section class="fin-card fin-quick" id="fin-quick" data-rail="0">
         <div class="fin-card-h"><h3>Quick add</h3><span class="fin-sub" id="fq-count"></span></div>
         <p class="fin-sub" style="margin:-.2rem 0 .8rem">For what Rocket Money can't see — cash, Venmo splits, card sales. Export at month end and paste on <b>Import</b> under your Rocket Money rows.</p>
         <div class="fq-form">
@@ -7156,6 +7297,16 @@ window.addEventListener('beforeunload',e=>{
       </section>`;
     document.getElementById('fq-date').value = new Date().toISOString().slice(0,10);
     document.getElementById('fq-amount').addEventListener('keydown', e => { if(e.key === 'Enter') addQuick(); });
+    // wide screens: Quick add, Today and Monthly checks move to a right rail
+    if(window.matchMedia('(min-width:1100px)').matches){
+      const split = document.createElement('div'); split.className = 'bp-split inner fin-split';
+      const main = document.createElement('div'); main.className = 'bp-main';
+      const rail = document.createElement('aside'); rail.className = 'bp-rail';
+      const railNodes = [...root.querySelectorAll(':scope > [data-rail]')].sort((a,b) => a.dataset.rail - b.dataset.rail);
+      main.append(...[...root.childNodes].filter(n => !railNodes.includes(n)));
+      rail.append(...railNodes);
+      split.append(main, rail); root.appendChild(split);
+    }
     renderQuickList();
     drawChart();   // reads clientWidth, which forces layout — no need to wait a frame
   };
@@ -7253,6 +7404,52 @@ window.addEventListener('beforeunload',e=>{
   });
   new MutationObserver(paintTheme).observe(document.body, {attributes:true, attributeFilter:['class']});
   paintTheme();
+
+  /* ── wide desktop layout: main column + right rail (v04) ──
+     On wide screens, side widgets move into a right rail; below 1100px they go
+     back to their original spots, so the phone layout never changes. Nodes are
+     moved (not copied), so every id and handler keeps working. */
+  const WIDE = window.matchMedia('(min-width:1100px)');
+  const SPLITS = [
+    // the greeting stays full width above; the rail starts level with the Good morning card
+    {name:'overview', mode:'wrap', main:['#view-overview > .page-wrap'], rail:['#idf-card']},
+    {name:'todo', mode:'rail', railIn:'#view-todo .todo-layout', rail:['#idf-widget', '#habits-today-wrap']},
+    {name:'story', mode:'wrap', inner:true, main:['#narrative-card', '#story-panel-story > .story-seg', '#story-layout'], rail:['#story-panel-story > .log-entry-card', '#affirmations-card']}
+  ];
+  const marks = new Map();   // node -> placeholder comment at its original spot
+  function park(node){ if(!marks.has(node)){ const c = document.createComment('bp-slot'); node.parentNode.insertBefore(c, node); marks.set(node, c); } }
+  function applySplits(){
+    SPLITS.forEach(cfg => {
+      const q = s => document.querySelector(s);
+      if(WIDE.matches){
+        if(document.querySelector(`[data-bp-split="${cfg.name}"]`)) return;
+        const railNodes = cfg.rail.map(q).filter(Boolean);
+        const rail = document.createElement('aside'); rail.className = 'bp-rail'; rail.dataset.bpRail = cfg.name;
+        if(cfg.mode === 'rail'){
+          const host = q(cfg.railIn); if(!host) return;
+          railNodes.forEach(n => { park(n); rail.appendChild(n); });
+          host.appendChild(rail); host.classList.add('has-rail'); host.dataset.bpSplit = cfg.name;
+        }else{
+          const mainNodes = cfg.main.map(q).filter(Boolean); if(!mainNodes.length) return;
+          const split = document.createElement('div'); split.className = 'bp-split' + (cfg.inner ? ' inner' : ''); split.dataset.bpSplit = cfg.name;
+          const main = document.createElement('div'); main.className = 'bp-main';
+          mainNodes[0].parentNode.insertBefore(split, mainNodes[0]);
+          mainNodes.forEach(n => { park(n); main.appendChild(n); });
+          railNodes.forEach(n => { park(n); rail.appendChild(n); });
+          split.append(main, rail);
+        }
+      }else{
+        const host = document.querySelector(`[data-bp-split="${cfg.name}"]`); if(!host) return;
+        [...marks.entries()].filter(([n]) => host.contains(n)).forEach(([n, c]) => { c.parentNode.insertBefore(n, c); c.remove(); marks.delete(n); });
+        if(cfg.mode === 'rail'){ host.querySelector('.bp-rail')?.remove(); host.classList.remove('has-rail'); delete host.dataset.bpSplit; }
+        else host.remove();
+      }
+    });
+    document.body.classList.toggle('bp-wide', WIDE.matches);
+    if(document.getElementById('view-finance')?.classList.contains('active') && typeof renderFinance === 'function') renderFinance();
+  }
+  applySplits();
+  WIDE.addEventListener('change', applySplits);
 
   /* ── offline support (only on the real https site, not in local previews) ── */
   if('serviceWorker' in navigator && location.protocol === 'https:'){
