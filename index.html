@@ -1771,6 +1771,23 @@ body.dark-mode .bp-more-card{background:var(--paper2)}
   .goals-grid .tl2-tray-row{flex-direction:row;align-items:center}
 }
 
+/* ── v05: Journey left column slightly skinnier (≈30%, min 320px) ── */
+@media (min-width:1100px){
+  [data-bp-split="story"]{grid-template-columns:minmax(320px,30%) minmax(0,1fr)}
+}
+
+/* ── v05: Overview "collapse all" lives under the date ─────── */
+.hero-side{display:flex;flex-direction:column;align-items:flex-end;gap:.55rem}
+.ov-toggle-all{appearance:none;border:1px solid var(--line);background:transparent;cursor:pointer;
+  font:500 10.5px var(--font-ui);letter-spacing:.12em;text-transform:uppercase;color:var(--ink3);
+  padding:5px 11px;border-radius:999px;transition:color .15s,border-color .15s}
+.ov-toggle-all::before{content:'⇕';margin-right:6px;letter-spacing:0}
+.ov-toggle-all:hover{color:var(--gold);border-color:var(--gold)}
+@media (max-width:760px){
+  .hero-side{flex-direction:row;align-items:center;justify-content:space-between;margin-top:.4rem}
+  .hero-side .hero-date{display:none}
+}
+
 </style>
 </head>
 <body>
@@ -1845,7 +1862,10 @@ body.dark-mode .bp-more-card{background:var(--paper2)}
       <div class="hero-title">Hey <span id="hero-greeting">there</span>, your <em>Blueprint</em><br>for everything.</div>
       <div class="hero-sub">Goals, daily tasks, wins, lessons — your whole life in one place. Don't lose sight of who you're becoming.</div>
     </div>
-    <div class="hero-date" id="hero-date"></div>
+    <div class="hero-side">
+      <div class="hero-date" id="hero-date"></div>
+      <button id="ov-toggle-all-btn" class="ov-toggle-all" onclick="overviewToggleAll()" title="Collapse or expand Today's tasks and Recent story">collapse all</button>
+    </div>
   </div>
   <div class="page-wrap">
     <div class="morning-quote" id="morning-quote">
@@ -1864,9 +1884,7 @@ body.dark-mode .bp-more-card{background:var(--paper2)}
         </div>
       </div>
     </div>
-    <div style="display:flex;justify-content:flex-end;margin-bottom:.35rem">
-      <button id="ov-toggle-all-btn" onclick="overviewToggleAll()" style="font-family:var(--font-ui);font-size:10px;color:var(--ink3);background:none;border:none;cursor:pointer;padding:2px 6px;letter-spacing:.04em;opacity:.6" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=.6">collapse all</button>
-    </div>
+    <!-- v05: "collapse all" moved into the header, under the date -->
     <!-- v03: Home stats counters removed -->
     <div class="sec-div" style="cursor:pointer;user-select:none" onclick="toggleOverviewSection('tasks')">
       <h2>Today's tasks</h2>
