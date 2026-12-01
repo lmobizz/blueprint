@@ -1312,6 +1312,107 @@ body.dark-mode .eoy-ai{background:var(--paper2)}
   .eoy-hero{padding:1.35rem 1.2rem 1.1rem}
 }
 
+/* ── 7c2. HABITS: hide / delete (v03) ──────────────────────── */
+.habits-today-section,body.dark-mode .habits-today-section{background:var(--gold-l);border:1px solid rgba(168,121,15,.25);border-radius:16px}
+.habit-today-item{min-height:36px}
+.ht-actions{display:inline-flex;gap:2px;flex-shrink:0}
+.ht-act{border:0;background:none;cursor:pointer;font:500 11px var(--font-ui);color:var(--ink3);padding:4px 7px;border-radius:999px;opacity:0;transition:opacity .15s,background .15s}
+.habit-today-item:hover .ht-act,.ht-act:focus-visible{opacity:1}
+.ht-act:hover{background:rgba(168,121,15,.12);color:var(--ink)}
+.ht-act.del:hover{color:var(--rose);background:var(--rose-l)}
+.ht-hidden-toggle{border:0;background:none;cursor:pointer;font:500 11.5px var(--font-ui);color:var(--gold);padding:8px 0 0}
+.ht-hidden-list{margin-top:4px;padding-top:4px;border-top:1px dashed rgba(168,121,15,.25)}
+.ht-hidden .ht-label{color:var(--ink3)}
+.ht-hidden .ht-act{opacity:1;color:var(--gold)}
+.habit-todo-pill{border:1px solid var(--line);background:none;cursor:pointer;font:500 10px var(--font-ui);color:var(--ink3);padding:1px 7px;border-radius:999px;flex-shrink:0;white-space:nowrap}
+.habit-todo-pill:hover{border-color:var(--gold);color:var(--gold)}
+.habit-todo-pill.off{border-style:dashed;color:var(--ink3);opacity:.8}
+@media (hover:none){.ht-act{opacity:.75}}
+@media (max-width:760px){.ht-source{display:none}}
+
+/* ── 7c3. GOAL TIMELINES (v03) ─────────────────────────────── */
+.tl-fs-overlay{background:var(--bg)!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+.tl-fs-header{padding-top:calc(1rem + var(--safe-t))}
+.tl-fs-title{color:var(--ink)}
+.tl-fs-body{padding:1.25rem 2rem calc(2rem + var(--safe-b))}
+.tl2{--lab:minmax(150px,34%);max-width:1100px;margin:0 auto}
+.tl2.fs{--lab:minmax(200px,30%)}
+.tl2-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:.8rem}
+.tl2-zoom{display:inline-flex;background:var(--paper2);border:1px solid var(--line);border-radius:999px;padding:3px}
+.tl2-zoom-btn{border:0;background:none;cursor:pointer;font:500 12px var(--font-ui);color:var(--ink3);padding:5px 12px;border-radius:999px}
+.tl2-zoom-btn.active{background:var(--paper);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08),0 0 0 1px var(--line)}
+body.dark-mode .tl2-zoom-btn.active{background:var(--paper3)}
+.tl2-legend{display:flex;gap:12px;font-size:11px;color:var(--ink3)}
+.tl2-legend span{display:inline-flex;align-items:center;gap:5px}
+.tl2-legend i{display:inline-block}
+.k-prog{width:16px;height:6px;border-radius:99px;background:var(--gold)}
+.k-ms{width:2px;height:11px;border-radius:2px;background:var(--ink2)}
+.k-today{width:0;height:11px;border-left:1.5px dashed var(--rose)}
+.tl2-axis,.tl2-row{display:grid;grid-template-columns:var(--lab) 1fr;column-gap:16px}
+.tl2-axis-track{position:relative;height:22px;border-bottom:1px solid var(--line)}
+.tl2-axis-track span{position:absolute;bottom:5px;transform:translateX(-50%);font-size:10.5px;color:var(--ink3);white-space:nowrap}
+.tl2-axis-track .tl2-today-l{bottom:auto;top:-2px;font-weight:700;color:var(--rose);background:var(--rose-l);padding:0 6px;border-radius:99px;font-size:10px}
+.tl2-group{margin-top:.4rem}
+.tl2-group-h{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink3);font-weight:600;padding:.7rem 0 .25rem}
+.tl2-row{border-radius:12px;align-items:center;transition:background .15s}
+.tl2-row:hover,.tl2-row.open{background:var(--paper2)}
+.tl2-label{all:unset;cursor:pointer;padding:.5rem .6rem;display:flex;flex-direction:column;gap:2px;min-width:0}
+.tl2-label:focus-visible{outline:2px solid var(--gold);border-radius:10px}
+.tl2-title{font-size:13.5px;font-weight:600;color:var(--ink);line-height:1.3;overflow-wrap:anywhere}
+.tl2-meta{font-size:11.5px;color:var(--ink3);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.tl2-flag{font-size:10.5px;font-weight:600;padding:1px 7px;border-radius:99px}
+.tl2-flag.warn{background:var(--rose-l);color:var(--rose)}
+.tl2-track{position:relative;height:40px;cursor:pointer}
+.tl2-track::before{content:'';position:absolute;top:4px;bottom:4px;left:var(--today);border-left:1.5px dashed var(--rose);opacity:.55}
+.tl2-span{position:absolute;top:50%;height:6px;margin-top:-3px;border-radius:99px;background:var(--paper3);overflow:hidden}
+.tl2-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--gold-hi));border-radius:99px}
+.st-achieved .tl2-fill{background:var(--green)}
+.tl2-ms{position:absolute;top:50%;width:2px;height:14px;margin:-7px 0 0 -1px;border-radius:2px;background:var(--ink2)}
+.tl2-ms.done{background:var(--green)}
+.tl2-dot{position:absolute;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:var(--paper3);border:2px solid var(--bg);
+  box-shadow:0 0 0 1px var(--line);display:flex;align-items:center;justify-content:center;font-size:9px;color:#fff;font-weight:700}
+.st-in-progress .tl2-dot,.st-on-track .tl2-dot{background:var(--gold);box-shadow:none}
+.st-achieved .tl2-dot{background:var(--green);box-shadow:none}
+.tl2-dot.edge{opacity:.85}
+.tl2-date{position:absolute;top:50%;transform:translateY(-50%);font-size:11px;color:var(--ink3);white-space:nowrap;font-variant-numeric:tabular-nums}
+.tl2-date.warn{color:var(--rose);font-weight:600}
+.tl2-detail{grid-column:1/-1;margin:.1rem .6rem .7rem;padding:.9rem 1rem;background:var(--paper);border:1px solid var(--line);border-radius:14px;cursor:default;animation:fadeUp .2s ease}
+body.dark-mode .tl2-detail{background:var(--bg)}
+.tl2-d-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12.5px;color:var(--ink2)}
+.tl2-d-path{color:var(--ink3)}
+.tl2-d-note{font-size:13px;color:var(--ink2);margin:.6rem 0 0;line-height:1.5}
+.tl2-d-id{font-size:12.5px;color:var(--blue);font-style:italic;margin:.4rem 0 0}
+.tl2-d-h{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);font-weight:600;margin:.9rem 0 .35rem}
+.tl2-d-ms{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:9px;width:100%;padding:6px 4px;border-radius:8px;font-size:13px;color:var(--ink2)}
+.tl2-d-ms:hover{background:var(--paper2)}
+.tl2-d-ms.done .tl2-d-mt{text-decoration:line-through;color:var(--ink3)}
+.tl2-chk{width:16px;height:16px;border-radius:4px;border:1.5px solid var(--gold);display:flex;align-items:center;justify-content:center;font-size:9px;flex-shrink:0;color:#fff}
+.tl2-d-ms.done .tl2-chk{background:var(--green);border-color:var(--green)}
+.tl2-d-mt{flex:1}
+.tl2-d-md{font-size:11px;color:var(--ink3)}
+.tl2-d-hab{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--ink2);padding:4px 4px}
+.tl2-d-hab span:last-child{color:var(--ink3);font-size:12px;white-space:nowrap}
+.tl2-d-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:.9rem;padding-top:.8rem;border-top:1px solid var(--line)}
+.tl2-d-due{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--ink3)}
+.tl2-date-in{width:auto;padding:5px 8px}
+.tl2-note{font-size:12px;color:var(--ink3);margin-top:.6rem}
+.tl2-link{border:0;background:none;color:var(--gold);cursor:pointer;font:inherit;text-decoration:underline;padding:0}
+.tl2-tray{margin-top:1rem;border:1px dashed var(--line);border-radius:14px;padding:.75rem 1rem}
+.tl2-tray summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--ink2)}
+.tl2-tray summary span{font-weight:400;color:var(--ink3);font-size:12px;margin-left:6px}
+.tl2-tray-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.tl2-tray-row:last-child{border-bottom:0}
+@media (max-width:760px){
+  .tl-fs-body{padding:1rem 1rem calc(2rem + var(--safe-b))}
+  .tl2-axis,.tl2-row{grid-template-columns:1fr}
+  .tl2-axis>div:first-child{display:none}
+  .tl2-label{padding:.55rem .5rem 0}
+  .tl2-track{margin:0 .5rem;height:34px}
+  .tl2-detail{margin:.1rem .25rem .6rem}
+  .tl2-legend{display:none}
+  .tl2-tray-row{flex-direction:column;align-items:stretch;gap:6px}
+}
+
 /* ── 7d. MONEY ─────────────────────────────────────────────── */
 .fin-meta{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--ink3);margin-bottom:.9rem}
 .fin-meta b{color:var(--ink2);font-weight:600}
@@ -1528,6 +1629,12 @@ body.dark-mode .bp-more-card{background:var(--paper2)}
   *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
 }
 
+/* ── People: Last connect carries the overdue signal (v03) ─── */
+.lc-cell{font-size:12px;color:var(--ink3);white-space:nowrap}
+.lc-cell.lc-warn{color:var(--gold);font-weight:600}
+.lc-cell.lc-urgent{color:var(--rose);font-weight:600}
+.lc-flag{font-size:8px;vertical-align:middle;margin-left:2px}
+
 </style>
 </head>
 <body>
@@ -1556,7 +1663,6 @@ body.dark-mode .bp-more-card{background:var(--paper2)}
     <button class="nav-tab" onclick="showView('story',this)">My Journey</button>
     <button class="nav-tab" onclick="showView('finance',this)">Money</button>
     <button class="nav-tab" onclick="showView('people',this)">People</button>
-    <button class="nav-tab" onclick="showView('calendar',this)">Calendar</button>
   </div>
   <button class="dark-toggle" id="dark-toggle-btn" onclick="toggleDarkMode()" title="Toggle dark mode">🌙</button>
   <div class="user-badge" style="position:relative">
@@ -1592,7 +1698,6 @@ body.dark-mode .bp-more-card{background:var(--paper2)}
   <button class="mobile-nav-tab" onclick="mobileNav('story',this)">My Journey</button>
   <button class="mobile-nav-tab" onclick="mobileNav('finance',this)">Money</button>
   <button class="mobile-nav-tab" onclick="mobileNav('people',this)">People</button>
-  <button class="mobile-nav-tab" onclick="mobileNav('calendar',this)">Calendar</button>
 </div>
 <div class="backup-bar" style="display:none" id="backup-bar-hidden"></div>
 <input type="file" id="restore-input" accept=".json" style="display:none" onchange="importData(event)"/>
@@ -1626,7 +1731,7 @@ body.dark-mode .bp-more-card{background:var(--paper2)}
     <div style="display:flex;justify-content:flex-end;margin-bottom:.35rem">
       <button id="ov-toggle-all-btn" onclick="overviewToggleAll()" style="font-family:var(--font-ui);font-size:10px;color:var(--ink3);background:none;border:none;cursor:pointer;padding:2px 6px;letter-spacing:.04em;opacity:.6" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=.6">collapse all</button>
     </div>
-    <div id="overview-stats"></div>
+    <!-- v03: Home stats counters removed -->
     <div class="sec-div" style="cursor:pointer;user-select:none" onclick="toggleOverviewSection('tasks')">
       <h2>Today's tasks</h2>
       <div class="sec-div-line"></div>
@@ -2016,31 +2121,7 @@ body.dark-mode .bp-more-card{background:var(--paper2)}
 </div>
 
 <!-- ═══ PEOPLE ════════════════════════════════════════════ -->
-<div class="view" id="view-calendar">
-  <div class="hero">
-    <div>
-      <div class="hero-title">My <em>Calendar</em></div>
-      <div class="hero-sub">Todos, goals, and habits with due dates — your life OS on a grid.</div>
-    </div>
-  </div>
-  <div class="page-wrap" id="cal-page-wrap">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;flex-wrap:wrap;gap:8px">
-      <div class="cal-legend" style="margin-bottom:0">
-        <div class="cal-legend-item"><div class="cal-legend-dot" style="background:var(--blue-l);border:1px solid var(--blue)"></div>To-do due</div>
-        <div class="cal-legend-item"><div class="cal-legend-dot" style="background:var(--green-l);border:1px solid var(--green)"></div>Goal due</div>
-        <div class="cal-legend-item"><div class="cal-legend-dot" style="background:var(--gold-l);border:1px solid var(--gold)"></div>Habit</div>
-      </div>
-      <button class="expand-btn" id="cal-expand-btn" onclick="toggleCalFullscreen()">⛶ Expand</button>
-    </div>
-    <div class="cal-header">
-      <button class="cal-nav-btn" onclick="calPrev()">← Prev</button>
-      <div class="cal-month-label" id="cal-month-label"></div>
-      <button class="cal-nav-btn" onclick="calNext()">Next →</button>
-    </div>
-    <div class="cal-grid" id="cal-grid"></div>
-    <div id="cal-detail" style="display:none"></div>
-  </div>
-</div>
+<!-- Calendar view removed in v03 (todo/goal dates live on their own tabs) -->
 <div class="view" id="view-people">
   <div class="hero">
     <div>
@@ -2109,7 +2190,6 @@ body.dark-mode .bp-more-card{background:var(--paper2)}
             <th>Relationship</th>
             <th>Network</th>
             <th>Last connect</th>
-            <th>Days since</th>
             <th>Their updates</th>
             <th>Next reach-out</th>
             <th>Priority</th>
@@ -2979,7 +3059,7 @@ function renderOverview(){
   const habits=allGoals().reduce((acc,g)=>acc+(g.habits||[]).length,0);
   const people=D.people.length;
 
-  document.getElementById('overview-stats').innerHTML=`
+  if(document.getElementById('overview-stats'))document.getElementById('overview-stats').innerHTML=`
     <div class="stat-group">
       <div class="stat-group-label" onclick="toggleStatGroup('exec')" style="cursor:pointer;user-select:none">📋 Daily execution<span id="sg-exec-chev" style="margin-left:auto;font-size:10px;transition:transform .2s;display:inline-block">▼</span></div>
       <div id="sg-exec-wrap">
@@ -3378,17 +3458,62 @@ function renderHabitsToday(){
       }
     }
   }
+  // v03: habits can be hidden from To-Do (kept on the goal) or deleted outright
+  window._htDue=due;
+  const shown=due.map((x,i)=>({...x,i})).filter(x=>!x.h.hideInTodo);
+  const hidden=due.map((x,i)=>({...x,i})).filter(x=>x.h.hideInTodo);
   if(!due.length){wrap.innerHTML='';return;}
-  const doneCount=due.filter(x=>x.checked).length;
-  wrap.innerHTML=`<div class="habits-today-section">
-    <h4>⚡ Habits due today <span style="font-size:11px;font-weight:400;color:rgba(184,134,11,.7)">${doneCount}/${due.length} done</span></h4>
-    ${due.map(({h,hi,gi,bk,sub,cat,goalText,checked})=>`
+  const doneCount=shown.filter(x=>x.checked).length;
+  const item=({h,hi,gi,bk,sub,cat,goalText,checked,i})=>`
       <div class="habit-today-item">
-        <div class="ht-check${checked?' done':''}" onclick="toggleHabitToday('${bk}','${sub}','${cat}',${gi},${hi},'${today}')">${checked?'✓':''}</div>
+        <div class="ht-check${checked?' done':''}" onclick="toggleHabitToday('${bk}','${sub}','${cat}',${gi},${hi},'${today}')" role="checkbox" aria-checked="${checked}">${checked?'✓':''}</div>
         <span class="ht-label${checked?' done':''}">${esc(h.text)}</span>
         <span class="ht-source" title="${esc(goalText)}">${esc(goalText.length>22?goalText.slice(0,22)+'…':goalText)}</span>
-      </div>`).join('')}
+        <span class="ht-actions">
+          <button class="ht-act" onclick="habitTodayAction(${i},'hide')" title="Hide from To-Do (stays on the goal)" aria-label="Hide from To-Do">Hide</button>
+          <button class="ht-act del" onclick="habitTodayAction(${i},'delete')" title="Delete habit everywhere" aria-label="Delete habit">✕</button>
+        </span>
+      </div>`;
+  const hiddenOpen=window._htHiddenOpen===true;
+  wrap.innerHTML=`<div class="habits-today-section">
+    <h4>⚡ Habits due today <span style="font-size:11px;font-weight:400;color:rgba(184,134,11,.7)">${shown.length?`${doneCount}/${shown.length} done`:'all hidden'}</span></h4>
+    ${shown.map(item).join('')}
+    ${hidden.length?`<button class="ht-hidden-toggle" onclick="window._htHiddenOpen=!window._htHiddenOpen;renderHabitsToday()">${hidden.length} hidden · ${hiddenOpen?'hide list':'show'}</button>
+      ${hiddenOpen?`<div class="ht-hidden-list">${hidden.map(({h,goalText,i})=>`<div class="habit-today-item ht-hidden">
+          <span class="ht-label">${esc(h.text)}</span><span class="ht-source" title="${esc(goalText)}">${esc(goalText.length>22?goalText.slice(0,22)+'…':goalText)}</span>
+          <span class="ht-actions"><button class="ht-act" onclick="habitTodayAction(${i},'show')">Show in To-Do</button></span></div>`).join('')}</div>`:''}`:''}
   </div>`;
+}
+
+function habitRef(x){
+  const goal=D.goals?.[x.bk]?.[x.sub]?.[x.cat]?.[x.gi];
+  return goal&&goal.habits&&goal.habits[x.hi]?{goal,h:goal.habits[x.hi]}:null;
+}
+function refreshHabitViews(){
+  renderHabitsToday();
+  if(document.getElementById('view-goals')?.classList.contains('active'))renderGoals();
+  if(document.getElementById('view-overview')?.classList.contains('active'))renderOverview();
+}
+function habitTodayAction(i,action){
+  const x=(window._htDue||[])[i]; const ref=x&&habitRef(x); if(!ref)return;
+  const {goal,h}=ref;
+  if(action==='hide'){
+    h.hideInTodo=true;save();refreshHabitViews();
+    showUndoToast(`Hid "${h.text}" from To-Do`,()=>{delete h.hideInTodo;save();refreshHabitViews();});
+  }else if(action==='show'){
+    delete h.hideInTodo;save();refreshHabitViews();
+  }else if(action==='delete'){
+    if(!confirm(`Delete the habit "${h.text}"?\n\nThis also removes it from the goal "${goal.text}", including its check-in history. To keep it on the goal, use Hide instead.`))return;
+    const at=goal.habits.indexOf(h);goal.habits.splice(at,1);save();refreshHabitViews();
+    showUndoToast(`Deleted "${h.text}"`,()=>{goal.habits.splice(at,0,h);save();refreshHabitViews();});
+  }
+}
+function toggleHabitInTodo(bucket,sub,cat,idx,hi){
+  const h=D.goals[bucket][sub][cat][idx].habits[hi]; if(!h)return;
+  if(h.hideInTodo)delete h.hideInTodo; else h.hideInTodo=true;
+  save();renderGoals();renderHabitsToday();
+  const sid=`sys_${makeId(bucket)}_${makeId(sub)}_${makeId(cat)}_${idx}`;
+  setTimeout(()=>{const el=document.getElementById(sid);if(el)el.style.display='block';},10);
 }
 
 
@@ -3461,41 +3586,176 @@ function makeId(str){return str.replace(/[^a-zA-Z0-9]/g,'_');}
 
 
 
-/* ── MACRO GOAL TIMELINES ────────────────────────────────── */
+/* ── MACRO GOAL TIMELINES (v03) ──────────────────────────────
+   HTML rows instead of a fixed-size SVG: titles wrap, it scales to the
+   phone, and each row opens a detail card. Zoom: quarter / year / all.
+   Undated goals sit in a "No date yet" tray with one-tap date setting. */
+const TL_DAY=864e5;
+window._tl={}; window._tlOpen=window._tlOpen||new Set(); window._tlFS=null;
+
+function tlZoom(){
+  let z=null; try{z=localStorage.getItem('bp_tl_zoom');}catch(e){}
+  return ['quarter','year','all'].includes(z)?z:(window.innerWidth<760?'quarter':'year');
+}
+function setTlZoom(z){try{localStorage.setItem('bp_tl_zoom',z);}catch(e){} tlRefreshAll();}
+function tlKey(it){return `${it.bucket}|${it.sub}|${it.cat}|${it.idx}`;}
+function tlDate(ts,withYear){return new Date(ts).toLocaleDateString('en-US',withYear?{month:'short',day:'numeric',year:'2-digit'}:{month:'short',day:'numeric'});}
+function tlEsc(s){return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+function tlCollect(bucket){
+  const out=[]; const today=NOW.getTime();
+  Object.entries(D.goals[bucket]||{}).forEach(([sub,subData])=>{
+    const cats=Array.isArray(subData)?{_goals:subData}:subData;
+    Object.entries(cats).forEach(([cat,goals])=>{
+      if(!Array.isArray(goals))return;
+      goals.forEach((g,idx)=>{
+        const dueTs=g.due?new Date(g.due+'T12:00:00').getTime():null;
+        let startTs=g.startDate?new Date(g.startDate+'T12:00:00').getTime():(g.createdAt||null);
+        if(dueTs&&(!startTs||startTs>dueTs))startTs=dueTs-180*TL_DAY;
+        const ms=g.milestones||[];
+        const progress=ms.length?ms.filter(m=>m.done).length/ms.length:(g.status==='achieved'?1:0);
+        let flag='';
+        if(g.status!=='achieved'&&dueTs){
+          if(today>dueTs)flag='overdue';
+          else if(ms.length){const el=Math.max(0,Math.min(1,(today-startTs)/(dueTs-startTs||1))); if(el>=.5&&progress<el-.25)flag='behind';}
+        }
+        out.push({bucket,sub,cat,idx,g,dueTs,startTs,progress,flag});
+      });
+    });
+  });
+  return out;
+}
+
+function tlHabitStreak(h){
+  const checks=h.checks||{}; let n=0; const d=new Date(NOW);
+  const key=x=>x.toISOString().split('T')[0];
+  if(!checks[key(d)])d.setDate(d.getDate()-1);          // today not done yet doesn't break a streak
+  while(checks[key(d)]){n++;d.setDate(d.getDate()-1);}
+  return {streak:n,total:Object.values(checks).filter(Boolean).length};
+}
+
+function renderTimelineInto(el,bucket,fs){
+  if(!el)return;
+  const today=NOW.getTime(), zoom=tlZoom();
+  const items=tlCollect(bucket); window._tl[bucket]=items;
+  const dated=items.map((it,i)=>({...it,i})).filter(it=>it.dueTs);
+  const undated=items.map((it,i)=>({...it,i})).filter(it=>!it.dueTs&&it.g.status!=='achieved');
+
+  let w0,w1;
+  if(zoom==='quarter'){w0=today-14*TL_DAY;w1=today+92*TL_DAY;}
+  else if(zoom==='year'){w0=today-120*TL_DAY;w1=today+245*TL_DAY;}   // ~4 months back for context, ~8 ahead
+  else{w0=Math.min(today-30*TL_DAY,...dated.map(it=>it.startTs));w1=Math.max(today+60*TL_DAY,...dated.map(it=>it.dueTs))+30*TL_DAY;}
+  const span=w1-w0, pct=ts=>Math.max(0,Math.min(100,(ts-w0)/span*100));
+  // in a zoomed window, keep anything still relevant: due inside it, or not yet achieved
+  const shown=dated.filter(it=>zoom==='all'||it.dueTs>=w0||it.g.status!=='achieved').sort((a,b)=>a.dueTs-b.dueTs);
+
+  const groups=[]; shown.forEach(it=>{let gp=groups.find(x=>x.sub===it.sub); if(!gp){gp={sub:it.sub,items:[]};groups.push(gp);} gp.items.push(it);});
+
+  // month ticks
+  const ticks=[]; const t=new Date(w0); t.setDate(1); t.setMonth(t.getMonth()+1);
+  const stepM=zoom==='quarter'?1:zoom==='year'?2:Math.max(2,Math.ceil(span/TL_DAY/30/6));
+  while(t.getTime()<w1){ticks.push(t.getTime()); t.setMonth(t.getMonth()+stepM);}
+
+  const status={'not-started':'Not started','in-progress':'In progress','on-track':'On track','achieved':'Achieved'};
+  const row=it=>{
+    const {g,i}=it, open=window._tlOpen.has(tlKey(it));
+    const x0=pct(it.startTs), x1=pct(it.dueTs), before=it.dueTs<w0, after=it.dueTs>w1;
+    const right=x1>68;
+    const ms=(g.milestones||[]).map((m,mi)=>({...m,mi})).filter(m=>m.due);
+    const flagChip=it.flag==='overdue'?'<span class="tl2-flag warn">▲ Overdue</span>':it.flag==='behind'?'<span class="tl2-flag warn">▲ Behind pace</span>':'';
+    const msTotal=(g.milestones||[]).length;
+    const detail=open?tlDetail(it):'';
+    return `<div class="tl2-row st-${g.status||'not-started'}${open?' open':''}">
+      <button class="tl2-label" onclick="tlToggle('${bucket}',${i})" aria-expanded="${open}">
+        <span class="tl2-title">${tlEsc(g.text)}</span>
+        <span class="tl2-meta">${it.cat==='_goals'?'':tlEsc(it.cat)+' · '}${status[g.status]||'Not started'}${msTotal?` · ${Math.round(it.progress*100)}%`:''} ${flagChip}</span>
+      </button>
+      <div class="tl2-track" onclick="tlToggle('${bucket}',${i})">
+        <div class="tl2-span" style="left:${x0}%;width:${Math.max(0,x1-x0)}%"><div class="tl2-fill" style="width:${Math.round(it.progress*100)}%"></div></div>
+        ${ms.map(m=>`<span class="tl2-ms${m.done?' done':''}" style="left:${pct(new Date(m.due+'T12:00:00').getTime())}%" title="${tlEsc(m.text)} · ${tlDate(new Date(m.due+'T12:00:00').getTime(),true)}${m.done?' ✓':''}"></span>`).join('')}
+        <span class="tl2-dot${before||after?' edge':''}" style="left:${x1}%">${g.status==='achieved'?'✓':''}</span>
+        <span class="tl2-date${it.flag==='overdue'?' warn':''}" style="${right?`right:calc(${100-x1}% + 13px)`:`left:calc(${x1}% + 13px)`}">${after?'→ ':''}${tlDate(it.dueTs,true)}${before?' ←':''}</span>
+      </div>
+      ${detail}
+    </div>`;
+  };
+
+  const zoomBtns=['quarter','year','all'].map(z=>`<button class="tl2-zoom-btn${z===zoom?' active':''}" onclick="setTlZoom('${z}')">${{quarter:'Quarter',year:'Year',all:'All'}[z]}</button>`).join('');
+  const hiddenOld=dated.length-shown.length;
+
+  el.innerHTML=`<div class="tl2${fs?' fs':''}" style="--today:${pct(today)}%">
+    <div class="tl2-bar">
+      <div class="tl2-zoom" role="group" aria-label="Zoom">${zoomBtns}</div>
+      <div class="tl2-legend"><span><i class="k-prog"></i>progress</span><span><i class="k-ms"></i>milestone</span><span><i class="k-today"></i>today</span></div>
+    </div>
+    ${shown.length?`
+    <div class="tl2-axis"><div></div><div class="tl2-axis-track">
+      ${ticks.filter(ts=>Math.abs(pct(ts)-pct(today))>9).map(ts=>`<span style="left:${pct(ts)}%">${new Date(ts).toLocaleDateString('en-US',{month:'short',...(zoom==='quarter'?{}:{year:'2-digit'})})}</span>`).join('')}
+      <span class="tl2-today-l" style="left:${pct(today)}%">Today</span></div></div>
+    ${groups.map(gp=>`<div class="tl2-group"><div class="tl2-group-h">${tlEsc(gp.sub)}</div>${gp.items.map(row).join('')}</div>`).join('')}`
+    :`<div class="macro-tl-empty">No dated goals in this view${zoom!=='all'?' — try "All"':''}.</div>`}
+    ${hiddenOld?`<div class="tl2-note">${hiddenOld} achieved goal${hiddenOld>1?'s':''} before this window hidden · <button class="tl2-link" onclick="setTlZoom('all')">show all</button></div>`:''}
+    ${undated.length?`<details class="tl2-tray"${fs?' open':''}><summary>No date yet · ${undated.length} goal${undated.length>1?'s':''} <span>set a date to put it on the timeline</span></summary>
+      ${undated.map(it=>`<div class="tl2-tray-row"><div><div class="tl2-title">${tlEsc(it.g.text)}</div><div class="tl2-meta">${tlEsc(it.sub)}${it.cat==='_goals'?'':' › '+tlEsc(it.cat)}</div></div>
+        <input type="date" class="form-input tl2-date-in" aria-label="Due date for ${tlEsc(it.g.text)}" onchange="tlSetDue('${bucket}',${it.i},this.value)"/></div>`).join('')}
+    </details>`:''}
+  </div>`;
+}
+
+function tlDetail(it){
+  const {g,bucket,i}=it, today=NOW.getTime();
+  const days=Math.round((it.dueTs-today)/TL_DAY);
+  const ms=(g.milestones||[]);
+  const hab=(g.habits||[]);
+  return `<div class="tl2-detail" onclick="event.stopPropagation()">
+    <div class="tl2-d-top">
+      <span>${tlDate(it.startTs,true)} → <b>${tlDate(it.dueTs,true)}</b> · ${g.status==='achieved'?'achieved':days>=0?`${days} day${days===1?'':'s'} left`:`${-days} day${days===-1?'':'s'} overdue`}</span>
+      <span class="tl2-d-path">${tlEsc(it.sub)}${it.cat==='_goals'?'':' › '+tlEsc(it.cat)}</span>
+    </div>
+    ${g.note?`<p class="tl2-d-note">${tlEsc(g.note)}</p>`:''}
+    ${g.identity?`<p class="tl2-d-id">Identity: ${tlEsc(g.identity)}</p>`:''}
+    ${ms.length?`<div class="tl2-d-h">Milestones · ${ms.filter(m=>m.done).length}/${ms.length}</div>
+      ${ms.map((m,mi)=>`<button class="tl2-d-ms${m.done?' done':''}" onclick="tlMs('${bucket}',${i},${mi})" role="checkbox" aria-checked="${!!m.done}">
+        <span class="tl2-chk">${m.done?'✓':''}</span><span class="tl2-d-mt">${tlEsc(m.text)}</span>${m.due?`<span class="tl2-d-md">${tlDate(new Date(m.due+'T12:00:00').getTime(),true)}</span>`:''}</button>`).join('')}`:''}
+    ${hab.length?`<div class="tl2-d-h">Habits</div>${hab.map(h=>{const s=tlHabitStreak(h);return `<div class="tl2-d-hab"><span>${tlEsc(h.text)}</span><span>${s.streak?`🔥 ${s.streak}-day streak · `:''}${s.total} check-ins</span></div>`;}).join('')}`:''}
+    <div class="tl2-d-actions">
+      <button class="narrative-btn primary" onclick="tlOpenGoal('${bucket}',${i})">Open goal</button>
+      <label class="tl2-d-due">Due <input type="date" class="form-input tl2-date-in" value="${g.due||''}" onchange="tlSetDue('${bucket}',${i},this.value)"/></label>
+    </div>
+  </div>`;
+}
+
+function tlRefreshAll(){
+  if(typeof initMacroTimelines==='function')initMacroTimelines();
+  if(window._tlFS)renderTimelineInto(document.getElementById('tl-fs-body'),window._tlFS,true);
+}
+function tlAfterEdit(){ save(); if(document.getElementById('view-goals')?.classList.contains('active'))renderGoals(); tlRefreshAll(); if(typeof renderHabitsToday==='function')renderHabitsToday(); }
+function tlToggle(bucket,i){const it=window._tl[bucket]?.[i]; if(!it)return; const k=tlKey(it); window._tlOpen.has(k)?window._tlOpen.delete(k):window._tlOpen.add(k); tlRefreshAll();}
+function tlMs(bucket,i,mi){const it=window._tl[bucket]?.[i]; const m=it?.g.milestones?.[mi]; if(!m)return; m.done=!m.done; tlAfterEdit();}
+function tlSetDue(bucket,i,val){
+  const it=window._tl[bucket]?.[i]; if(!it)return;
+  it.g.due=val||'';
+  if(val&&!it.g.startDate)it.g.startDate=NOW.toISOString().split('T')[0];
+  if(val)window._tlOpen.add(tlKey(it));
+  tlAfterEdit();
+}
+function tlOpenGoal(bucket,i){const it=window._tl[bucket]?.[i]; if(!it)return; closeTimelineFullscreen(); openGoalModal(it.bucket,it.sub,it.cat,it.idx);}
+
 function openTimelineFullscreen(bucket){
   const icons={personal:'🌱',professional:'🚀'};
   const labels={personal:'Personal Timeline',professional:'Professional Timeline'};
-  const overlay=document.getElementById('tl-fs-overlay');
-  const fsBody=document.getElementById('tl-fs-body');
-  const fsTitle=document.getElementById('tl-fs-title');
-  const fsIcon=document.getElementById('tl-fs-icon');
-  fsTitle.textContent=labels[bucket]||'Timeline';
-  fsIcon.textContent=icons[bucket]||'';
-  overlay.classList.remove('hidden');
+  document.getElementById('tl-fs-title').textContent=labels[bucket]||'Timeline';
+  document.getElementById('tl-fs-icon').textContent=icons[bucket]||'';
+  document.getElementById('tl-fs-overlay').classList.remove('hidden');
   document.body.style.overflow='hidden';
-  // Render timeline into a temp container, grab HTML, inject into fullscreen body
-  const tmp=document.createElement('div');
-  tmp.id='macro-body-'+bucket+'_fs';
-  tmp.style.display='none';
-  document.body.appendChild(tmp);
-  // Temporarily swap body ref so renderMacroTimeline writes to tmp
-  const realBody=document.getElementById('macro-body-'+bucket);
-  realBody.id='macro-body-'+bucket+'_real';
-  tmp.id='macro-body-'+bucket;
-  renderMacroTimeline(bucket);
-  fsBody.innerHTML=tmp.innerHTML;
-  // Restore
-  tmp.id='macro-body-'+bucket+'_fs';
-  realBody.id='macro-body-'+bucket;
-  document.body.removeChild(tmp);
-  // Make SVG bigger for fullscreen
-  const svg=fsBody.querySelector('svg');
-  if(svg){svg.style.width='100%';svg.style.height='auto';const isDesktop=window.innerWidth>768;if(isDesktop){svg.style.maxWidth='900px';svg.parentElement.style.maxWidth='900px';svg.parentElement.style.margin='0 auto';}}
+  window._tlFS=bucket;
+  renderTimelineInto(document.getElementById('tl-fs-body'),bucket,true);
 }
 
 function closeTimelineFullscreen(){
   document.getElementById('tl-fs-overlay').classList.add('hidden');
   document.body.style.overflow='';
+  window._tlFS=null;
 }
 
 // Close on Escape
@@ -3529,159 +3789,7 @@ function initMacroTimelines(){
 }
 
 function renderMacroTimeline(bucket){
-  const body=document.getElementById('macro-body-'+bucket);
-  if(!body)return;
-
-  const subs=D.goals[bucket]||{};
-  const todayTs=NOW.getTime();
-  const statusColors={'not-started':'var(--line)','in-progress':'#C9900A','on-track':'#C9900A','achieved':'#4D9E7A'};
-
-  // Build grouped structure: [{subName, goals:[{g,catName,idx,dueTs,createdTs}]}]
-  const sections=[];
-  Object.entries(subs).forEach(([subName,subData])=>{
-    const goals=[];
-    Object.entries(subData).forEach(([catName,catGoals])=>{
-      if(!Array.isArray(catGoals))return;
-      catGoals.forEach((g,idx)=>{
-        if(!g.due)return;
-        goals.push({
-          g,catName,idx,
-          dueTs:new Date(g.due+'T12:00:00').getTime(),
-          createdTs:g.startDate?new Date(g.startDate+'T12:00:00').getTime():g.createdAt||(typeof g.id==='number'&&g.id>new Date('2020-01-01').getTime()&&g.id<todayTs-86400000?g.id:new Date(g.due+'T12:00:00').getTime()-180*24*60*60*1000)
-        });
-      });
-    });
-    if(goals.length){
-      goals.sort((a,b)=>a.dueTs-b.dueTs);
-      sections.push({subName,goals});
-    }
-  });
-
-  const allGoals=sections.flatMap(s=>s.goals);
-  if(!allGoals.length){
-    body.innerHTML='<div class="macro-tl-empty">No goals with due dates yet — add due dates to your goals to see them here.</div>';
-    return;
-  }
-
-  const startTs=Math.min(...allGoals.map(g=>g.createdTs),todayTs-30*24*60*60*1000);
-  const endTs=Math.max(...allGoals.map(g=>g.dueTs),todayTs+30*24*60*60*1000)+30*24*60*60*1000;
-  const span=endTs-startTs||1;
-  const pos=ts=>Math.max(0,Math.min(1,(ts-startTs)/span));
-
-  // Calculate total height: section header (22px) + goals (36px each) + gap (10px) between sections + bottom axis (30px)
-  const totalGoals=allGoals.length;
-  const H=sections.length*14 + totalGoals*30 + (sections.length-1)*10 + 45;
-  const W=500,leftPad=155,rightPad=50,trackW=W-leftPad-rightPad;
-
-  let svg=`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" style="width:100%;overflow:visible">`;
-
-  // Today vertical line
-  const todayX=leftPad+pos(todayTs)*trackW;
-  svg+=`<line x1="${todayX}" y1="18" x2="${todayX}" y2="${H-25}" stroke="var(--rose)" stroke-width="1" stroke-dasharray="3,3" opacity="0.5"/>`;
-  // Today pill label — clear background so it doesn't overlay the line
-  svg+=`<rect x="${todayX-16}" y="2" width="32" height="13" rx="4" fill="var(--rose)" opacity="0.15"/>`;
-  svg+=`<text x="${todayX}" y="12" text-anchor="middle" font-size="7.5" fill="var(--rose)" font-family="var(--font-ui)" font-weight="700">Today</text>`;
-
-  let currentY=18;
-
-  sections.forEach((section,si)=>{
-    // Section header — sub-bucket name
-    // Sub-bucket name — wrap at ~18 chars onto two lines
-    const subRaw=section.subName.toUpperCase();
-    const subWords=subRaw.split(' ');
-    let subL1='',subL2='';
-    for(const w of subWords){
-      if((subL1+' '+w).trim().length<=18) subL1=(subL1+' '+w).trim();
-      else subL2=(subL2+' '+w).trim();
-    }
-    if(subL2){
-      svg+=`<text x="${leftPad-8}" y="${currentY-4}" text-anchor="end" font-size="7" fill="var(--ink3)" font-family="var(--font-ui)" font-weight="700" letter-spacing="0.08em">${esc(subL1)}</text>`;
-      svg+=`<text x="${leftPad-8}" y="${currentY+5}" text-anchor="end" font-size="7" fill="var(--ink3)" font-family="var(--font-ui)" font-weight="700" letter-spacing="0.08em">${esc(subL2)}</text>`;
-    } else {
-      svg+=`<text x="${leftPad-8}" y="${currentY+1}" text-anchor="end" font-size="7" fill="var(--ink3)" font-family="var(--font-ui)" font-weight="700" letter-spacing="0.08em">${esc(subL1)}</text>`;
-    }
-    // Dashed separator line across full width
-    svg+=`<line x1="${leftPad}" y1="${currentY}" x2="${W-rightPad}" y2="${currentY}" stroke="var(--line)" stroke-width="1" stroke-dasharray="4,4" opacity="0.5"/>`;
-    currentY+=14;
-
-    section.goals.forEach((item,gi)=>{
-      const y=currentY;
-      const {g,catName,idx}=item;
-      const dotX=leftPad+pos(item.dueTs)*trackW;
-      const dotColor=statusColors[g.status||'not-started'];
-      const label=(g.text||'').length>24?(g.text||'').slice(0,24)+'…':(g.text||'');
-      const catLabel=catName==='_goals'?'':`${catName}`;
-      const isPast=item.dueTs<todayTs;
-
-      // Track line
-      svg+=`<line x1="${leftPad}" y1="${y}" x2="${dotX}" y2="${y}" stroke="${dotColor}" stroke-width="1.5" opacity="0.25"/>`;
-
-      // Goal name
-      svg+=`<text x="${leftPad-8}" y="${y-2}" text-anchor="end" font-size="8" fill="var(--ink2)" font-family="var(--font-ui)" font-weight="600">${esc(label)}</text>`;
-      if(catLabel){
-        svg+=`<text x="${leftPad-8}" y="${y+7}" text-anchor="end" font-size="6.5" fill="var(--ink3)" font-family="var(--font-ui)">📁 ${esc(catLabel)}</text>`;
-      }
-
-      // Due date
-      const dueLabel=new Date(item.dueTs).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'2-digit'});
-      const labelW=58;
-      const rightOverflow=dotX+9+labelW>(W-5);
-      const leftOverflow=dotX-9-labelW<leftPad;
-      // If would overflow right: place left of dot. If ALSO would overlap track: place above dot.
-      let dlx,dly,dlAnchor;
-      if(rightOverflow && leftOverflow){
-        dlx=dotX; dly=y-10; dlAnchor='middle';
-      } else if(rightOverflow){
-        dlx=dotX-9; dly=y+3; dlAnchor='end';
-      } else {
-        dlx=dotX+9; dly=y+3; dlAnchor='start';
-      }
-      svg+=`<text x="${dlx}" y="${dly}" text-anchor="${dlAnchor}" font-size="7.5" fill="${isPast?'var(--rose)':'var(--ink3)'}" font-family="var(--font-ui)">${dueLabel}</text>`;
-
-      // Milestone ticks
-      (g.milestones||[]).filter(m=>m.due).forEach(m=>{
-        const mTs=new Date(m.due+'T12:00:00').getTime();
-        const mX=leftPad+pos(mTs)*trackW;
-        svg+=`<line x1="${mX}" y1="${y-5}" x2="${mX}" y2="${y+5}" stroke="${m.done?'#4D9E7A':'#C9900A'}" stroke-width="1.5"/>`;
-      });
-
-      // Goal dot
-      svg+=`<circle cx="${dotX}" cy="${y}" r="6" fill="${dotColor}" stroke="var(--paper)" stroke-width="2" onclick="openGoalModal('${bucket}','${esc(section.subName)}','${esc(catName)}',${idx})" style="cursor:pointer"/>`;
-      if(g.status==='achieved'){
-        svg+=`<text x="${dotX}" y="${y+3}" text-anchor="middle" font-size="7" fill="white" font-family="var(--font-ui)" style="pointer-events:none">✓</text>`;
-      }
-
-      currentY+=30;
-    });
-
-    // Gap between sections
-    if(si<sections.length-1) currentY+=10;
-  });
-
-  // Bottom axis
-  const numTicks=5;
-  for(let i=0;i<=numTicks;i++){
-    const ts=startTs+(endTs-startTs)*(i/numTicks);
-    const x=leftPad+pos(ts)*trackW;
-    const label=new Date(ts).toLocaleDateString('en-US',{month:'short',year:'2-digit'});
-    svg+=`<text x="${x}" y="${H-4}" text-anchor="middle" font-size="8" fill="var(--ink3)" font-family="var(--font-ui)">${label}</text>`;
-    svg+=`<line x1="${x}" y1="${H-16}" x2="${x}" y2="${H-12}" stroke="var(--line)" stroke-width="1"/>`;
-  }
-
-  svg+=`</svg>`;
-
-  // Legend — slightly bigger
-  const legendHtml=`<div style="display:flex;align-items:center;gap:1.25rem;flex-wrap:wrap;margin-bottom:.9rem">
-    <div style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--ink3)"><div style="width:9px;height:9px;border-radius:50%;background:var(--line)"></div>Not started</div>
-    <div style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--ink3)"><div style="width:9px;height:9px;border-radius:50%;background:#C9900A"></div>In progress</div>
-    <div style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--ink3)"><div style="width:9px;height:9px;border-radius:50%;background:#4D9E7A"></div>Achieved</div>
-    <div style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--ink3)"><div style="width:3px;height:14px;background:#C9900A;border-radius:1px"></div>Milestone</div>
-    <div style="margin-left:auto;display:flex;align-items:center;gap:4px;font-size:10px;color:var(--ink3);opacity:.6">
-      ↑ click a circle to open goal
-    </div>
-  </div>`;
-
-  body.innerHTML=legendHtml+`<div style="overflow-x:auto">${svg}</div>`;
+  renderTimelineInto(document.getElementById('macro-body-'+bucket),bucket,false);
 }
 
 
@@ -4952,6 +5060,7 @@ function goalHTML(bucket,sub,cat,idx,g){
       <div class="ht-check${checked?' done':''}" onclick="toggleHabitToday('${bucket}','${sub}','${cat}',${idx},${hi},'${today}')" style="width:14px;height:14px;border-radius:3px;border:1.5px solid #D4A827;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:8px;${checked?'background:var(--gold);border-color:var(--gold);color:white':''}">${checked?'✓':''}</div>
       <span style="flex:1;font-size:12px;color:var(--ink2)" ondblclick="editHabitInline('${bucket}','${sub}','${cat}',${idx},${hi})" title="Double-click to edit">${esc(h.text)}</span>
       <span class="habit-freq">${h.freq}</span>
+      <button class="habit-todo-pill${h.hideInTodo?' off':''}" onclick="toggleHabitInTodo('${bucket}','${sub}','${cat}',${idx},${hi})" title="${h.hideInTodo?'Hidden from To-Do — click to show it again':'Showing in To-Do — click to hide it there'}">${h.hideInTodo?'hidden from To-Do':'in To-Do'}</button>
       <button class="habit-del" onclick="editHabitInline('${bucket}','${sub}','${cat}',${idx},${hi})" title="Edit">✎</button>
       <button class="habit-del" onclick="deleteHabit('${bucket}','${sub}','${cat}',${idx},${hi})" title="Delete">✕</button>
     </div>`;
@@ -5463,8 +5572,7 @@ function renderPeople(){
       <td style="font-size:12px;color:var(--ink3)">${esc(p.location||'—')}</td>
       <td>${relTag(p.relationship)}</td>
       <td>${netTag(p.network)}</td>
-      <td style="font-size:12px;color:var(--ink3)">${p.lastConnect?fmtDate(new Date(p.lastConnect+'T12:00:00').getTime()):'—'}</td>
-      <td>${daysBadge(days)}</td>
+      <td class="lc-cell${days===null?'':days>30?' lc-urgent':days>14?' lc-warn':''}" title="${days===null?'No contact logged':days+' days ago'}">${p.lastConnect?fmtDate(new Date(p.lastConnect+'T12:00:00').getTime()):'—'}${days!==null&&days>14?' <span class="lc-flag" aria-hidden="true">●</span>':''}</td>
       <td class="truncate" title="${esc(p.updates||'')}" style="font-size:12px">${esc(p.updates||'—')}</td>
       <td>${nextBadge(p.nextReachout)}</td>
       <td>${priDot(p.priority)}</td>
@@ -6075,6 +6183,7 @@ function getCalItems(){
 }
 
 function renderCalendar(){
+  if(!document.getElementById('cal-grid'))return; // v03: Calendar tab removed
   const monthNames=['January','February','March','April','May','June','July','August','September','October','November','December'];
   document.getElementById('cal-month-label').textContent=monthNames[calMonth]+' '+calYear;
 
@@ -7076,9 +7185,9 @@ window.addEventListener('beforeunload',e=>{
     finance:'<path d="M4 19.5h16"/><path d="M6.5 16v-4M11 16V8.5M15.5 16v-6M20 16V5.5"/>',
     more:'<circle cx="5.5" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="18.5" cy="12" r="1.4" fill="currentColor"/>'
   };
-  // iOS-style: five destinations + "More" (People, Calendar)
-  const TABS = [['overview','Home'],['todo','To-Do'],['goals','Goals'],['story','Journey'],['finance','Money'],['more','More']];
-  const MORE = [['people','People'],['calendar','Calendar']];
+  // v03: Calendar removed, so People sits directly in the bar and "More" isn't needed
+  const TABS = [['overview','Home'],['todo','To-Do'],['goals','Goals'],['story','Journey'],['finance','Money'],['people','People']];
+  const MORE = [];
   const svg = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 
   /* ── bottom tab bar ── */
