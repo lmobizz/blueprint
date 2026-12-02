@@ -1799,6 +1799,49 @@ body.dark-mode .bp-more-card{background:var(--paper2)}
 .fp-row .fb-top{grid-area:auto}
 .fp-row{grid-template-columns:1fr}
 
+/* ── v07: Savings & investing breakdown ───────────────────── */
+.fin-kpi-link{cursor:pointer;transition:border-color .15s,transform .15s}
+.fin-kpi-link:hover,.fin-kpi-link:focus-visible{border-color:var(--gold)}
+.fin-kpi-more{float:right;text-transform:none;letter-spacing:0;color:var(--gold);font-weight:600;font-size:11px}
+.sv-modal{max-width:640px;position:relative;padding:1.4rem 1.5rem 1.5rem}
+.sv-close{position:absolute;top:12px;right:12px;border:0;background:none;color:var(--ink3);font-size:16px;cursor:pointer;padding:6px 8px;border-radius:8px}
+.sv-close:hover{background:var(--paper2);color:var(--ink)}
+.sv-title{font-family:'Playfair Display',serif;font-weight:400;font-size:1.6rem;margin:.35rem 0 .25rem;color:var(--ink)}
+.sv-title em{color:var(--gold)}
+.sv-sub{font-size:13px;color:var(--ink3);margin-bottom:.4rem}
+.sv-h{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);font-weight:600;margin:1.2rem 0 .55rem;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.sv-h span{text-transform:none;letter-spacing:0;font-weight:500;color:var(--ink2)}
+.sv-bar{display:flex;gap:2px;height:14px;border-radius:7px;overflow:hidden}
+.sv-seg{min-width:3px}
+.sv-tax{background:var(--ink3)}
+.sv-pre{background:var(--gold)}
+.sv-ben{background:var(--blue)}
+.sv-take{background:var(--green)}
+.sv-legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:12px;color:var(--ink2)}
+.sv-legend span{display:inline-flex;align-items:center;gap:6px}
+.sv-legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.sv-legend b{color:var(--ink)}
+.sv-row{margin-bottom:10px}
+.sv-row-top{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--ink)}
+.sv-row-top i{font-style:normal;color:var(--ink3);font-size:12px;margin-left:4px}
+.sv-row-top b{font-variant-numeric:tabular-nums}
+.sv-track{height:6px;border-radius:99px;background:var(--paper3);margin-top:5px;overflow:hidden}
+.sv-track>div{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--gold),var(--gold-hi))}
+.sv-excl .sv-row-top span:first-child{color:var(--ink3);text-decoration:line-through;text-decoration-color:var(--line)}
+.sv-note{font-size:11.5px;color:var(--ink3);line-height:1.5;margin-top:.4rem}
+.sv-total{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:1.2rem;padding-top:1rem;border-top:1px solid var(--line)}
+.sv-total .fin-kpi-v small{font-size:.9rem;color:var(--ink3)}
+body.dark-mode .sv-modal{background:var(--paper2)}
+
+/* ── v08: Money privacy mode (eye button) ─────────────────── */
+.fin-meta-actions{display:flex;align-items:center;gap:8px}
+.fin-eye{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--paper);color:var(--ink2);
+  display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:color .15s,border-color .15s,background .15s}
+body.dark-mode .fin-eye{background:var(--paper2)}
+.fin-eye svg{width:19px;height:19px}
+.fin-eye:hover{color:var(--gold);border-color:var(--gold)}
+.fin-eye.on{color:var(--gold);border-color:rgba(168,121,15,.45);background:var(--gold-l)}
+
 </style>
 </head>
 <body>
@@ -6969,8 +7012,13 @@ window.addEventListener('beforeunload',e=>{
   const SHEETJS = 'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';
   const escT = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
   const fin = () => { D.finance = D.finance || {}; D.finance.quick = D.finance.quick || []; return D.finance; };
-  const money = v => (v < 0 ? '−' : '') + '$' + Math.abs(Math.round(v)).toLocaleString('en-US');
-  const short$ = v => Math.abs(v) >= 1e6 ? '$' + (v/1e6).toFixed(v % 1e6 ? 1 : 0) + 'M' : Math.abs(v) >= 1e3 ? '$' + Math.round(v/1e3) + 'k' : '$' + Math.round(v);
+  // Privacy mode (eye button): hides dollar amounts on Money; remembered per device
+  let PRIV = false; try{ PRIV = localStorage.getItem('bp_money_hidden') === '1'; }catch(e){}
+  const MASK = '$•••••';
+  const money = v => PRIV ? MASK : (v < 0 ? '−' : '') + '$' + Math.abs(Math.round(v)).toLocaleString('en-US');
+  const short$ = v => PRIV ? '$•••' : Math.abs(v) >= 1e6 ? '$' + (v/1e6).toFixed(v % 1e6 ? 1 : 0) + 'M' : Math.abs(v) >= 1e3 ? '$' + Math.round(v/1e3) + 'k' : '$' + Math.round(v);
+  // mask currency inside text that comes pre-formatted from Excel, e.g. "($41,828)", "⚠ $9,289 below target"
+  const hide$ = t => PRIV ? String(t ?? '').replace(/\(?[−-]?\$\s?\d[\d,]*(?:\.\d+)?\s?[kKmMbB]?\)?/g, MASK) : t;
 
   /* ── 1. Reading the workbook ─────────────────────────────── */
   function loadSheetJS(){
@@ -7059,6 +7107,32 @@ window.addEventListener('beforeunload',e=>{
       if(!m || !wb.Sheets[m[1]]) return;
       const x = wb.Sheets[m[1]][m[2] + m[3]]; if(x) named[n.Name] = x.v;
     });
+    // Savings breakdown (Budget sections 1–2 + totals), read by labels and the Type column
+    const num = v => typeof v === 'number' ? v : (v != null && v !== '' && !isNaN(+v) ? +v : 0);
+    const clean = t => t.replace(/^[\s↳]+/, '').trim();
+    const savings = (() => {
+      const h1 = (() => { for(let r = 0; r <= rows(bud); r++) if(txt(bud, B, r) === 'Line' && txt(bud, C, r) === 'Per paycheck') return r; return -1; })();
+      const h2 = (() => { for(let r = 0; r <= rows(bud); r++) if(txt(bud, B, r) === 'Line' && txt(bud, C, r) === 'Monthly') return r; return -1; })();
+      if(h1 < 0 || h2 < 0) return null;
+      const pay = [];
+      for(let r = h1+1; r < h2; r++){ const l = txt(bud, B, r); if(!l || typeof val(bud, B, r) === 'number') continue;
+        pay.push({label:clean(l), monthly:num(val(bud, D_, r)), annual:num(val(bud, E, r)), type:txt(bud, F, r)}); }
+      const plan = [];
+      for(let r = h2+1; r <= h2+30; r++){ const l = txt(bud, B, r); if(!l) continue; if(/^Total/i.test(l)) break;
+        plan.push({label:clean(l), monthly:num(val(bud, C, r)), pct:num(val(bud, E, r)), type:txt(bud, F, r)}); }
+      const tot = re => { const r = findRow(bud, B, t => re.test(clean(t))); return r >= 0 ? num(val(bud, C, r)) : null; };
+      const gross = pay.find(p => /^Gross/i.test(p.label))?.monthly || 0;
+      if(!gross) return null;
+      return {
+        gross, takeHome: pay.find(p => /^Net paycheck/i.test(p.label))?.monthly || plan.find(p => /^Take-home/i.test(p.label))?.monthly || 0,
+        pay, plan,
+        total: tot(/^Monthly saving & investing/i), rate: tot(/^Savings & investing rate/i), rateWithEmployer: tot(/^including employer/i),
+        iraMonthly: num(named.IRAFromBonus) / 12,
+        employerMonthly: num(named.Salary) * num(named.EmployerPct) / 12,
+        salary: num(named.Salary) || null
+      };
+    })();
+
     const xlDate = v => typeof v === 'number' ? new Date(Math.round((v - 25569) * 864e5)).toISOString().slice(0,10)
                       : v instanceof Date ? v.toISOString().slice(0,10) : (v ? String(v).slice(0,10) : '');
 
@@ -7069,7 +7143,8 @@ window.addEventListener('beforeunload',e=>{
       today, plan, goals, warnings, progress,
       forecast:{ rows:yr, scenario:txt(fc, D_, 4), path:txt(fc, D_, 5), scen },
       budget:{ rows:budget, total, from:txt(bud, C, ar), to:txt(bud, E, ar), month:txt(bud, H, ar), lifestyleTarget:Number(named.LifestyleTarget) || null },
-      goalNW:Number(named.GoalNW) || null, goalYear:Number(named.GoalYear) || null
+      goalNW:Number(named.GoalNW) || null, goalYear:Number(named.GoalYear) || null,
+      savings
     };
   }
 
@@ -7168,12 +7243,15 @@ window.addEventListener('beforeunload',e=>{
     const have = m ? +m[1].replace(/,/g,'') : 0, need = m ? +m[2].replace(/,/g,'') : 0;
     const isProjection = /\bby\b/i.test(k.label) && /on track|behind|off track/i.test(k.text);
     const reserve = /cash at home|reserve/i.test(k.label);
-    return `<div class="fin-kpi${reserve ? ' fin-kpi-reserve' : ''}"><div class="fin-kpi-l">${escT(k.label)}</div>
-      <div class="fin-kpi-v">${escT(k.text)}${isProjection ? '<span class="fin-kpi-tag">projected</span>' : ''}</div>
+    // Savings tiles open the "where it goes" breakdown (needs a snapshot taken with v06+)
+    const link = /saving[s]? & investing/i.test(k.label) && fin().snap?.savings;
+    const linkAttrs = link ? ` role="button" tabindex="0" onclick="openSavingsBreakdown()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openSavingsBreakdown()}" aria-label="${escT(k.label)}: see breakdown"` : '';
+    return `<div class="fin-kpi${reserve ? ' fin-kpi-reserve' : ''}${link ? ' fin-kpi-link' : ''}"${linkAttrs}><div class="fin-kpi-l">${escT(k.label)}${link ? '<span class="fin-kpi-more">Breakdown ›</span>' : ''}</div>
+      <div class="fin-kpi-v">${escT(hide$(k.text))}${isProjection ? '<span class="fin-kpi-tag">projected</span>' : ''}</div>
       ${pct ? `<div class="fin-bar"><div style="width:${Math.min(100, k.v*100)}%"></div></div>` : ''}
       ${m && need ? `<div class="fin-bar"><div style="width:${Math.min(100, have/need*100)}%"></div></div>
         <div class="fin-kpi-gap">${have >= need ? '✔ Covered today' : `Today: ${money(have)} of ${money(need)} · <b>${money(need - have)} to go</b>`}</div>` : ''}
-      ${k.note ? `<div class="fin-kpi-n">${escT(m ? k.note.replace(/^Today:[^·]*·\s*/i, '') : k.note)}</div>` : ''}</div>`;
+      ${k.note ? `<div class="fin-kpi-n">${escT(hide$(m ? k.note.replace(/^Today:[^·]*·\s*/i, '') : k.note))}</div>` : ''}</div>`;
   };
 
   function chartHTML(s){
@@ -7201,7 +7279,7 @@ window.addEventListener('beforeunload',e=>{
     const Y = v => pt + (1 - v / maxY) * (H - pt - pb);
     const step = maxY > 1.6e6 ? 5e5 : maxY > 6e5 ? 2.5e5 : 1e5;
     let grid = '';
-    for(let v = 0; v <= maxY; v += step) grid += `<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" class="fc-grid"/><text x="${pl-8}" y="${Y(v)+4}" class="fc-ax" text-anchor="end">${short$(v)}</text>`;
+    for(let v = 0; v <= maxY; v += step) grid += `<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" class="fc-grid"/><text x="${pl-8}" y="${Y(v)+4}" class="fc-ax" text-anchor="end">${PRIV ? '' : short$(v)}</text>`;
     const every = W < 480 ? 3 : 1;
     const xl = xs.map((y, i) => (i % every === 0 || i === xs.length-1) ? `<text x="${X(y)}" y="${H-8}" class="fc-ax" text-anchor="middle">${W < 480 ? "'" + String(y).slice(2) : y}</text>` : '').join('');
     const line = rows.map((r, i) => `${i ? 'L' : 'M'}${X(r.year).toFixed(1)},${Y(r.nw).toFixed(1)}`).join('');
@@ -7282,7 +7360,13 @@ window.addEventListener('beforeunload',e=>{
       <div class="fin-meta">
         <div><b>${escT(s.dataThrough || 'Snapshot')}</b> · from ${escT(s.file)} · ${fmtDate(s.uploadedAt)}
           ${days != null && days > 35 ? `<span class="fin-chip warn">▲ ${days} days old — time for a monthly refresh</span>` : ''}</div>
-        ${upload('⬆ Update from Excel')}
+        <div class="fin-meta-actions">
+          <button class="fin-eye${PRIV ? ' on' : ''}" onclick="toggleMoneyHidden()" aria-pressed="${PRIV}" title="${PRIV ? 'Show amounts' : 'Hide amounts'}" aria-label="${PRIV ? 'Show amounts' : 'Hide amounts'}">
+            ${PRIV ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.9 10.9 0 0 1 12 5c5.5 0 9.5 4.6 10.5 7-.4 1-1.3 2.4-2.6 3.7M6.6 6.6C4.4 8 2.9 10 2.5 12c1 2.4 5 7 9.5 7 1.7 0 3.3-.5 4.6-1.2"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>'
+                   : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12C3.5 9.6 7.5 5 12 5s8.5 4.6 9.5 7c-1 2.4-5 7-9.5 7s-8.5-4.6-9.5-7z"/><circle cx="12" cy="12" r="3"/></svg>'}
+          </button>
+          ${upload('⬆ Update from Excel')}
+        </div>
       </div>
       <div class="fin-status" id="fin-status"></div>
 
@@ -7290,11 +7374,11 @@ window.addEventListener('beforeunload',e=>{
       <section class="fin-hero">
         <div class="fin-hero-row">
           <div><div class="eoy-eyebrow">${escT(s.today[0].label)}</div>
-            <div class="fin-hero-v">${escT(s.today[0].text)}</div></div>
+            <div class="fin-hero-v">${escT(hide$(s.today[0].text))}</div></div>
           ${s.goalNW ? `<div class="fin-hero-goal"><div class="eoy-eyebrow">Goal${s.goalYear ? ' · ' + s.goalYear : ''}</div><div class="fin-hero-gv">${short$(s.goalNW)}</div></div>` : ''}
         </div>
         ${s.goalNW ? `<div class="eoy-prog"><div class="eoy-prog-fill" style="width:${Math.min(100, (s.today[0].v || 0) / s.goalNW * 100)}%"></div></div>` : ''}
-        <div class="fin-hero-n">${escT(s.today[0].note)}</div>
+        <div class="fin-hero-n">${escT(hide$(s.today[0].note))}</div>
       </section>
 
       ${s.forecast.rows.length ? `<section class="fin-card">
@@ -7308,7 +7392,7 @@ window.addEventListener('beforeunload',e=>{
       ${s.goals.length ? `<h3 class="fin-h">Goals</h3><div class="fin-grid">${s.goals.map(kpi).join('')}</div>` : ''}
 
       ${s.progress.length ? `<section class="fin-card"><div class="fin-card-h"><h3>Goal progress</h3></div>
-        ${s.progress.map(p => `<div class="fp-row"><div class="fb-top"><span class="fb-cat">${escT(p.goal)}</span><span class="fb-nums"><b>${escT(p.today)}</b> of ${escT(p.target)}</span></div>
+        ${s.progress.map(p => `<div class="fp-row"><div class="fb-top"><span class="fb-cat">${escT(p.goal)}</span><span class="fb-nums"><b>${escT(hide$(p.today))}</b> of ${escT(hide$(p.target))}</span></div>
           <div class="fin-bar big ${p.pct > 1 && /lifestyle/i.test(p.goal) ? 'warn' : ''}"><div style="width:${Math.min(100, p.pct*100)}%"></div></div></div>`).join('')}</section>` : ''}
 
       ${s.forecast.scen.length ? `<section class="fin-card"><div class="fin-card-h"><h3>Scenarios</h3><span class="fin-sub">Net worth by milestone</span></div>
@@ -7323,10 +7407,10 @@ window.addEventListener('beforeunload',e=>{
 
       ${s.warnings.length ? `<section class="fin-card" data-rail="3"><div class="fin-card-h"><h3>Monthly checks</h3>
         <span class="fin-sub">${s.warnings.filter(w => tone(w.status) === 'warn').length} need attention</span></div>
-        <div class="fw-list">${s.warnings.map(w => `<div class="fw-row"><span>${escT(w.name)}</span><span class="fin-chip ${tone(w.status)}">${escT(w.status)}</span></div>`).join('')}</div></section>` : ''}
+        <div class="fw-list">${s.warnings.map(w => `<div class="fw-row"><span>${escT(w.name)}</span><span class="fin-chip ${tone(w.status)}">${escT(hide$(w.status))}</span></div>`).join('')}</div></section>` : ''}
 
-      <!-- 4. Spending detail, folded away -->
-      ${budgetHTML(s.budget)}`;
+      <!-- Lifestyle budget card removed in v08 — category spending lives in Rocket Money.
+           (The reader still captures s.budget, so it can come back without a new upload.) -->`;
 
     root.innerHTML = dash + `
       <section class="fin-card fin-quick" id="fin-quick" data-rail="0">
@@ -7365,6 +7449,80 @@ window.addEventListener('beforeunload',e=>{
     }
     renderQuickList();
     drawChart();   // reads clientWidth, which forces layout — no need to wait a frame
+  };
+
+  window.toggleMoneyHidden = function(){
+    PRIV = !PRIV;
+    try{ localStorage.setItem('bp_money_hidden', PRIV ? '1' : '0'); }catch(e){}
+    const sheetOpen = document.getElementById('sv-modal') && !document.getElementById('sv-modal').classList.contains('hidden');
+    renderFinance();
+    if(sheetOpen) openSavingsBreakdown();
+  };
+
+  /* ── 4. Savings breakdown sheet ──────────────────────────── */
+  const pctTxt = v => (Math.round(v * 1000) / 10).toFixed(1).replace(/\.0$/, '') + '%';
+  window.openSavingsBreakdown = function(){
+    const sv = fin().snap?.savings; if(!sv) return;
+    const G = sv.gross, T = sv.takeHome || 1;
+    const neg = t => sv.pay.filter(p => p.type === t && p.monthly).reduce((a, p) => a + Math.abs(p.monthly), 0);
+    // A) out of the paycheck before take-home: 401(k)s and HSA
+    const pre = sv.pay.filter(p => /^(Retirement|HSA)$/i.test(p.type) && p.monthly).map(p => ({label:p.label, amt:Math.abs(p.monthly)}));
+    const preTot = pre.reduce((a, p) => a + p.amt, 0);
+    // B) from take-home: savings transfers + investments, plus the Roth IRA lump (per month)
+    const post = sv.plan.filter(p => /^(Savings transfer|Investment)$/i.test(p.type) && p.monthly > 0).map(p => ({label:p.label, amt:p.monthly}));
+    if(sv.iraMonthly > 0) post.push({label:'Roth IRA (December lump, mostly from bonus) ÷ 12', amt:sv.iraMonthly});
+    post.sort((a, b) => b.amt - a.amt);
+    const postTot = post.reduce((a, p) => a + p.amt, 0);
+    const excluded = sv.plan.filter(p => /collectible/i.test(p.type) && p.monthly > 0);
+    const total = sv.total ?? (preTot + postTot), diff = total - (preTot + postTot);
+    const rate = sv.rate ?? total / G;
+    // paycheck bar: taxes · 401(k)/HSA · benefits · take-home
+    const seg = [
+      {k:'tax', label:'Taxes', amt:neg('Tax')},
+      {k:'pre', label:'401(k)' + (neg('HSA') ? ' + HSA' : ''), amt:preTot},
+      {k:'ben', label:'Benefits', amt:neg('Payroll deduction')},
+      {k:'take', label:'Take-home', amt:sv.takeHome}
+    ].filter(s => s.amt > 0);
+    const row = (p, base, baseLabel) => `<div class="sv-row"><div class="sv-row-top"><span>${escT(p.label)}</span>
+        <span><b>${money(p.amt)}</b> <i>${pctTxt(p.amt / base)} of ${baseLabel}</i></span></div>
+        <div class="sv-track"><div style="width:${Math.min(100, p.amt / base * 100)}%"></div></div></div>`;
+    let bg = document.getElementById('sv-modal');
+    if(!bg){ bg = document.createElement('div'); bg.id = 'sv-modal'; bg.className = 'modal-bg';
+      bg.addEventListener('click', e => { if(e.target === bg) closeSavingsBreakdown(); }); document.body.appendChild(bg); }
+    bg.innerHTML = `<div class="modal sv-modal" role="dialog" aria-modal="true" aria-labelledby="sv-title">
+      <button class="sv-close" onclick="closeSavingsBreakdown()" aria-label="Close">✕</button>
+      <div class="eoy-eyebrow" style="color:var(--gold)">Savings & investing</div>
+      <h3 id="sv-title" class="sv-title">Where your <em>${pctTxt(rate)}</em> goes</h3>
+      <p class="sv-sub">${money(total)}/mo saved or invested, out of ${money(G)}/mo gross base pay.</p>
+
+      <div class="sv-h">Your paycheck, per month</div>
+      <div class="sv-bar" role="img" aria-label="Gross pay split: ${seg.map(s => `${s.label} ${money(s.amt)}`).join(', ')}">
+        ${seg.map(s => `<div class="sv-seg sv-${s.k}" style="flex:${s.amt}" title="${s.label} ${money(s.amt)}"></div>`).join('')}</div>
+      <div class="sv-legend">${seg.map(s => `<span><i class="sv-${s.k}"></i>${s.label} <b>${money(s.amt)}</b></span>`).join('')}</div>
+
+      <div class="sv-h">① Before take-home <span>from payroll · ${money(preTot)} · ${pctTxt(preTot / G)} of gross</span></div>
+      ${pre.map(p => row(p, G, 'gross')).join('') || '<div class="empty-note">Nothing withheld for saving.</div>'}
+      <p class="sv-note">Roth 401(k) is taxed now, but it still leaves your paycheck before it reaches the bank.</p>
+
+      <div class="sv-h">② From take-home <span>${money(postTot)} · ${pctTxt(postTot / T)} of ${money(T)} take-home</span></div>
+      ${post.map(p => row(p, T, 'take-home')).join('')}
+      ${excluded.map(p => `<div class="sv-row sv-excl"><div class="sv-row-top"><span>${escT(p.label)}</span><span><b>${money(p.monthly)}</b> <i>collecting, not saving</i></span></div></div>`).join('')}
+      ${Math.abs(diff) >= 2 ? `<p class="sv-note">Other adjustments in the model: ${money(diff)}/mo.</p>` : ''}
+
+      <div class="sv-total">
+        <div><div class="fin-kpi-l">Total saved & invested</div><div class="fin-kpi-v">${money(total)}<small>/mo</small></div><div class="fin-kpi-n">${pctTxt(rate)} of gross</div></div>
+        ${sv.rateWithEmployer ? `<div><div class="fin-kpi-l">With employer match</div><div class="fin-kpi-v">${pctTxt(sv.rateWithEmployer)}</div><div class="fin-kpi-n">+${money(sv.employerMonthly)}/mo from your employer</div></div>` : ''}
+      </div>
+      <p class="sv-note">These are the plan figures in your model${sv.salary ? ` (salary ${money(sv.salary)})` : ''}, so today's paychecks may differ. The Roth IRA is one December contribution, shown here per month.</p>
+    </div>`;
+    bg.classList.remove('hidden');
+    bg.querySelector('.sv-close').focus();
+    document.addEventListener('keydown', svEsc);
+  };
+  function svEsc(e){ if(e.key === 'Escape') closeSavingsBreakdown(); }
+  window.closeSavingsBreakdown = function(){
+    document.getElementById('sv-modal')?.classList.add('hidden');
+    document.removeEventListener('keydown', svEsc);
   };
 
   let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if(document.getElementById('view-finance')?.classList.contains('active')) drawChart(); }, 150); });
