@@ -1842,6 +1842,16 @@ body.dark-mode .fin-eye{background:var(--paper2)}
 .fin-eye:hover{color:var(--gold);border-color:var(--gold)}
 .fin-eye.on{color:var(--gold);border-color:rgba(168,121,15,.45);background:var(--gold-l)}
 
+/* ── v09: savings vs investments split + bonus layer ──────── */
+.sv-cash{background:var(--teal)}
+.sv-split-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+.sv-split-l{display:flex;align-items:center;gap:6px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);font-weight:600}
+.sv-split-l i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.sv-split-v{font-family:'Playfair Display',serif;font-size:1.6rem;color:var(--ink);line-height:1.1;margin-top:3px}
+.sv-split-n{font-size:12px;color:var(--ink3);margin-top:3px;line-height:1.45}
+.sv-total-bonus{margin-top:.6rem;padding-top:.8rem}
+@media (max-width:760px){.sv-split-grid{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
@@ -7123,7 +7133,20 @@ window.addEventListener('beforeunload',e=>{
       const tot = re => { const r = findRow(bud, B, t => re.test(clean(t))); return r >= 0 ? num(val(bud, C, r)) : null; };
       const gross = pay.find(p => /^Gross/i.test(p.label))?.monthly || 0;
       if(!gross) return null;
+      // v4.16+: "With the December bonus" layer — labels in column E, values in column H (read by label)
+      const H = 7;
+      const eRow = re => { for(let r = h2; r <= h2+40; r++){ const t = clean(txt(bud, E, r)); if(t && re.test(t)) return num(val(bud, H, r)); } return null; };
+      const bonusRoth = eRow(/^With the December bonus\s*·\s*Roth IRA/i);
+      const bonus = bonusRoth == null ? null : {
+        roth: bonusRoth,
+        sofi: eRow(/^With the December bonus\s*·\s*to SoFi/i) || 0,
+        rate: eRow(/^Rate incl\.? bonus/i),
+        rateWithEmployer: eRow(/^including employer/i),
+        netAnnual: pay.find(p => /^Annual bonus/i.test(p.label))?.annual || null
+      };
       return {
+        bonus,
+        rateTakeHome401k: tot(/^as % of take-home/i),
         gross, takeHome: pay.find(p => /^Net paycheck/i.test(p.label))?.monthly || plan.find(p => /^Take-home/i.test(p.label))?.monthly || 0,
         pay, plan,
         total: tot(/^Monthly saving & investing/i), rate: tot(/^Savings & investing rate/i), rateWithEmployer: tot(/^including employer/i),
@@ -7463,20 +7486,23 @@ window.addEventListener('beforeunload',e=>{
   const pctTxt = v => (Math.round(v * 1000) / 10).toFixed(1).replace(/\.0$/, '') + '%';
   window.openSavingsBreakdown = function(){
     const sv = fin().snap?.savings; if(!sv) return;
-    const G = sv.gross, T = sv.takeHome || 1;
+    const G = sv.gross, T = sv.takeHome || 1, B = sv.bonus;   // B = v4.16+ bonus layer (null for older models)
     const neg = t => sv.pay.filter(p => p.type === t && p.monthly).reduce((a, p) => a + Math.abs(p.monthly), 0);
-    // A) out of the paycheck before take-home: 401(k)s and HSA
+    // payroll saving (401(k)s, HSA) and saving from take-home (transfers + investments)
     const pre = sv.pay.filter(p => /^(Retirement|HSA)$/i.test(p.type) && p.monthly).map(p => ({label:p.label, amt:Math.abs(p.monthly)}));
     const preTot = pre.reduce((a, p) => a + p.amt, 0);
-    // B) from take-home: savings transfers + investments, plus the Roth IRA lump (per month)
-    const post = sv.plan.filter(p => /^(Savings transfer|Investment)$/i.test(p.type) && p.monthly > 0).map(p => ({label:p.label, amt:p.monthly}));
-    if(sv.iraMonthly > 0) post.push({label:'Roth IRA (December lump, mostly from bonus) ÷ 12', amt:sv.iraMonthly});
+    const post = sv.plan.filter(p => /^(Savings transfer|Investment)$/i.test(p.type) && p.monthly > 0).map(p => ({label:p.label, amt:p.monthly, cash:/savings transfer/i.test(p.type)}));
+    // older models (≤ v4.13) counted the bonus-funded Roth IRA inside the monthly total
+    if(!B && sv.iraMonthly > 0) post.push({label:'Roth IRA (December lump, mostly from bonus) ÷ 12', amt:sv.iraMonthly, cash:false});
     post.sort((a, b) => b.amt - a.amt);
     const postTot = post.reduce((a, p) => a + p.amt, 0);
     const excluded = sv.plan.filter(p => /collectible/i.test(p.type) && p.monthly > 0);
     const total = sv.total ?? (preTot + postTot), diff = total - (preTot + postTot);
     const rate = sv.rate ?? total / G;
-    // paycheck bar: taxes · 401(k)/HSA · benefits · take-home
+    // savings (cash) vs investments, both as % of gross
+    const cashAmt = post.filter(p => p.cash).reduce((a, p) => a + p.amt, 0);
+    const invest = [...(preTot ? [{label:'401(k)' + (neg('HSA') ? ' + HSA' : ''), amt:preTot}] : []), ...post.filter(p => !p.cash)];
+    const investAmt = invest.reduce((a, p) => a + p.amt, 0);
     const seg = [
       {k:'tax', label:'Taxes', amt:neg('Tax')},
       {k:'pre', label:'401(k)' + (neg('HSA') ? ' + HSA' : ''), amt:preTot},
@@ -7486,14 +7512,26 @@ window.addEventListener('beforeunload',e=>{
     const row = (p, base, baseLabel) => `<div class="sv-row"><div class="sv-row-top"><span>${escT(p.label)}</span>
         <span><b>${money(p.amt)}</b> <i>${pctTxt(p.amt / base)} of ${baseLabel}</i></span></div>
         <div class="sv-track"><div style="width:${Math.min(100, p.amt / base * 100)}%"></div></div></div>`;
+    // bonus layer: denominator = gross base + gross bonus per month, recovered from the model's own rate
+    const bonusAmt = B ? (B.roth || 0) + (B.sofi || 0) : 0;
+    const grossInclBonus = B && B.rate ? (total + bonusAmt) / B.rate : null;
+
     let bg = document.getElementById('sv-modal');
     if(!bg){ bg = document.createElement('div'); bg.id = 'sv-modal'; bg.className = 'modal-bg';
       bg.addEventListener('click', e => { if(e.target === bg) closeSavingsBreakdown(); }); document.body.appendChild(bg); }
     bg.innerHTML = `<div class="modal sv-modal" role="dialog" aria-modal="true" aria-labelledby="sv-title">
       <button class="sv-close" onclick="closeSavingsBreakdown()" aria-label="Close">✕</button>
-      <div class="eoy-eyebrow" style="color:var(--gold)">Savings & investing</div>
+      <div class="eoy-eyebrow" style="color:var(--gold)">Savings & investing${B ? ' · from paychecks' : ''}</div>
       <h3 id="sv-title" class="sv-title">Where your <em>${pctTxt(rate)}</em> goes</h3>
-      <p class="sv-sub">${money(total)}/mo saved or invested, out of ${money(G)}/mo gross base pay.</p>
+      <p class="sv-sub">${money(total)}/mo saved or invested${B ? ' from your paychecks' : ''}, out of ${money(G)}/mo gross base pay.</p>
+
+      <div class="sv-h">Savings vs. investments <span>% of gross base pay</span></div>
+      <div class="sv-bar sv-split" role="img" aria-label="Cash savings ${pctTxt(cashAmt / G)}, investments ${pctTxt(investAmt / G)}">
+        <div class="sv-seg sv-cash" style="flex:${cashAmt}"></div><div class="sv-seg sv-pre" style="flex:${investAmt}"></div></div>
+      <div class="sv-split-grid">
+        <div><div class="sv-split-l"><i class="sv-cash"></i>Cash savings</div><div class="sv-split-v">${pctTxt(cashAmt / G)}</div><div class="sv-split-n">${money(cashAmt)}/mo · ${post.filter(p => p.cash).map(p => escT(p.label.replace(/ savings transfer$/i, ''))).join(' + ') || '—'}</div></div>
+        <div><div class="sv-split-l"><i class="sv-pre"></i>Investments</div><div class="sv-split-v">${pctTxt(investAmt / G)}</div><div class="sv-split-n">${money(investAmt)}/mo · ${invest.map(p => `${escT(p.label.replace(/ brokerage.*$/i, '').replace(/^Cryptocurrency$/i, 'Crypto'))} ${pctTxt(p.amt / G)}`).join(' + ')}</div></div>
+      </div>
 
       <div class="sv-h">Your paycheck, per month</div>
       <div class="sv-bar" role="img" aria-label="Gross pay split: ${seg.map(s => `${s.label} ${money(s.amt)}`).join(', ')}">
@@ -7510,10 +7548,20 @@ window.addEventListener('beforeunload',e=>{
       ${Math.abs(diff) >= 2 ? `<p class="sv-note">Other adjustments in the model: ${money(diff)}/mo.</p>` : ''}
 
       <div class="sv-total">
-        <div><div class="fin-kpi-l">Total saved & invested</div><div class="fin-kpi-v">${money(total)}<small>/mo</small></div><div class="fin-kpi-n">${pctTxt(rate)} of gross</div></div>
+        <div><div class="fin-kpi-l">${B ? 'From paychecks' : 'Total saved & invested'}</div><div class="fin-kpi-v">${money(total)}<small>/mo</small></div><div class="fin-kpi-n">${pctTxt(rate)} of gross base pay</div></div>
         ${sv.rateWithEmployer ? `<div><div class="fin-kpi-l">With employer match</div><div class="fin-kpi-v">${pctTxt(sv.rateWithEmployer)}</div><div class="fin-kpi-n">+${money(sv.employerMonthly)}/mo from your employer</div></div>` : ''}
       </div>
-      <p class="sv-note">These are the plan figures in your model${sv.salary ? ` (salary ${money(sv.salary)})` : ''}, so today's paychecks may differ. The Roth IRA is one December contribution, shown here per month.</p>
+      ${sv.rateTakeHome401k ? `<p class="sv-note">After-tax lens: ${pctTxt(sv.rateTakeHome401k)} of take-home + 401(k).</p>` : ''}
+
+      ${B ? `<div class="sv-h">③ With the December bonus <span>+${money(bonusAmt)}/mo${B.netAnnual ? ` · ${money(B.netAnnual)} net bonus ÷ 12` : ''}</span></div>
+        ${B.roth ? row({label:'Roth IRA (December contribution)', amt:B.roth}, grossInclBonus || G, 'gross incl. bonus') : ''}
+        ${B.sofi ? row({label:'Rest of the bonus to SoFi', amt:B.sofi}, grossInclBonus || G, 'gross incl. bonus') : ''}
+        <div class="sv-total sv-total-bonus">
+          <div><div class="fin-kpi-l">Incl. bonus</div><div class="fin-kpi-v">${B.rate != null ? pctTxt(B.rate) : '—'}</div><div class="fin-kpi-n">${money(total + bonusAmt)}/mo${grossInclBonus ? ` of ${money(grossInclBonus)} gross incl. bonus` : ''}</div></div>
+          ${B.rateWithEmployer ? `<div><div class="fin-kpi-l">Incl. bonus + match</div><div class="fin-kpi-v">${pctTxt(B.rateWithEmployer)}</div><div class="fin-kpi-n">everything, over base + bonus</div></div>` : ''}
+        </div>` : ''}
+
+      <p class="sv-note">These are the plan figures in your model${sv.salary ? ` (salary ${money(sv.salary)})` : ''}, so today's paychecks may differ. ${B ? 'The bonus layer spreads the December bonus over 12 months.' : 'The Roth IRA is one December contribution, shown here per month.'}</p>
     </div>`;
     bg.classList.remove('hidden');
     bg.querySelector('.sv-close').focus();
