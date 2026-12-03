@@ -1852,6 +1852,51 @@ body.dark-mode .fin-eye{background:var(--paper2)}
 .sv-total-bonus{margin-top:.6rem;padding-top:.8rem}
 @media (max-width:760px){.sv-split-grid{grid-template-columns:1fr}}
 
+/* ── v10: Money layout — chart full width, then Today+Monthly plan | Goals+Scenarios ── */
+.fin-col>.fin-card:first-child,.fin-col>.fin-h:first-child{margin-top:0}
+@media (min-width:1100px){
+  .fin-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start;margin-top:1.6rem}
+  .fin-col{min-width:0}
+  .fin-col>.fin-card+.fin-card{margin-top:1.1rem}
+  .fin-col .fin-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .fin-col .fin-grid.fin-today{grid-template-columns:repeat(2,minmax(0,1fr))}   /* keeps Cash at home under Emergency fund */
+  .fin-cols-bottom .fin-card{margin-top:0}
+}
+@media (min-width:1100px) and (max-width:1299px){ .fin-col .fin-grid{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (min-width:1100px){
+  .fin-col .fin-kpi-v{white-space:nowrap}
+  .fin-col .fin-kpi-tag{display:table;margin:6px 0 0}
+}
+
+/* ── v11: Money — three top-aligned rows under the forecast ───────────────
+   Row 1: Today | Goals · Row 2: Monthly plan | Goal progress · Row 3: Scenarios (⅔) | Quick add (⅓) */
+.fin-rows{display:flex;flex-direction:column;margin-top:1.6rem}
+.fin-b-today{order:1}.fin-b-plan{order:2}.fin-b-goals{order:3}.fin-b-progress{order:4}.fin-b-scen{order:5}.fin-b-quick{order:6}
+.fin-b>.fin-card:first-child,.fin-b>.fin-h:first-child{margin-top:0}
+.fin-rows>.fin-b+.fin-b{margin-top:1.4rem}
+@media (min-width:1100px){
+  .fin-rows{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:28px 28px;align-items:start}
+  .fin-rows>.fin-b+.fin-b{margin-top:0}
+  .fin-b{min-width:0;order:0}
+  .fin-b-today{grid-column:1/4;grid-row:1}   .fin-b-goals{grid-column:4/7;grid-row:1}
+  .fin-b-plan{grid-column:1/4;grid-row:2}    .fin-b-progress{grid-column:4/7;grid-row:2}
+  .fin-b-scen{grid-column:1/5;grid-row:3}    .fin-b-quick{grid-column:5/7;grid-row:3}
+  .fin-b .fin-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .fin-b .fin-grid.fin-today{grid-template-columns:repeat(2,minmax(0,1fr))}   /* Cash at home stays under Emergency fund */
+  .fin-b .fin-kpi-v{white-space:nowrap}
+  .fin-b .fin-kpi-tag{display:table;margin:6px 0 0}
+  .fin-b-progress>.fin-card{margin-top:0}
+  /* Quick add in the ⅓ column: two fields per row */
+  .fin-b-quick .fq-form{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .fin-b-quick .fq-form .fin-dir{width:100%;display:flex}
+  .fin-b-quick .fq-form #fq-payee,.fin-b-quick .fq-form .fq-note,.fin-b-quick .fq-form .form-submit{grid-column:1/-1}
+  .fin-b-quick .fq-form #fq-amount{order:1}.fin-b-quick .fq-form #fq-date{order:2}.fin-b-quick .fq-form #fq-payee{order:3}
+  .fin-b-quick .fq-form #fq-cat{order:4}.fin-b-quick .fq-form #fq-account{order:5}.fin-b-quick .fq-form .fq-note{order:6}.fin-b-quick .fq-form .form-submit{order:7}
+}
+@media (min-width:1100px) and (max-width:1299px){ .fin-b .fin-grid{grid-template-columns:repeat(2,minmax(0,1fr))} }
+.fin-b-progress .fin-h+.fin-card{margin-top:0}
+.fin-progress-card .fp-row:last-child{margin-bottom:0}
+
 </style>
 </head>
 <body>
@@ -7411,32 +7456,42 @@ window.addEventListener('beforeunload',e=>{
           <tbody>${s.forecast.rows.map(r => `<tr><td>${r.year}</td><td>${r.age}</td><td>${money(r.nw)}</td><td>${money(r.liquid)}</td></tr>`).join('')}</tbody></table></details>
       </section>` : ''}
 
-      <!-- 2. Goals -->
+      <!-- v11 layout: below the (untouched) net-worth card + forecast, three top-aligned rows:
+           Today | Goals  ·  Monthly plan | Goal progress  ·  Scenarios (2/3) | Quick add (1/3).
+           Phone: one column — Today, Monthly plan, Goals, Goal progress, Scenarios, Quick add. -->
+      <div class="fin-rows">
+        <div class="fin-b fin-b-today">
+      <h3 class="fin-h">Today</h3>
+      <div class="fin-grid fin-today">${s.today.slice(1).map(kpi).join('')}</div>
+
+        </div>
+        <div class="fin-b fin-b-goals">
       ${s.goals.length ? `<h3 class="fin-h">Goals</h3><div class="fin-grid">${s.goals.map(kpi).join('')}</div>` : ''}
 
-      ${s.progress.length ? `<section class="fin-card"><div class="fin-card-h"><h3>Goal progress</h3></div>
+        </div>
+        <div class="fin-b fin-b-plan">
+      ${s.plan.length ? `<h3 class="fin-h">Monthly plan</h3><div class="fin-grid">${s.plan.map(kpi).join('')}</div>` : ''}
+
+        </div>
+        <div class="fin-b fin-b-progress">
+      ${s.progress.length ? `<h3 class="fin-h">Goal progress</h3><section class="fin-card fin-progress-card">
         ${s.progress.map(p => `<div class="fp-row"><div class="fb-top"><span class="fb-cat">${escT(p.goal)}</span><span class="fb-nums"><b>${escT(hide$(p.today))}</b> of ${escT(hide$(p.target))}</span></div>
           <div class="fin-bar big ${p.pct > 1 && /lifestyle/i.test(p.goal) ? 'warn' : ''}"><div style="width:${Math.min(100, p.pct*100)}%"></div></div></div>`).join('')}</section>` : ''}
 
+        </div>
+        <div class="fin-b fin-b-scen">
       ${s.forecast.scen.length ? `<section class="fin-card"><div class="fin-card-h"><h3>Scenarios</h3><span class="fin-sub">Net worth by milestone</span></div>
         <div class="fin-scroll"><table class="fs-table"><thead><tr><th>Path · scenario</th><th>Age 25</th><th>Age 27</th><th>Age 30</th><th>2036</th><th>Hits goal</th></tr></thead>
         <tbody>${s.forecast.scen.map(x => `<tr class="${x.name.includes(s.forecast.scenario) && x.name.startsWith(/move/i.test(s.forecast.path) ? 'Move' : 'Stay') ? 'sel' : ''}"><td>${escT(x.name)}</td><td>${short$(x.a25)}</td><td>${short$(x.a27)}</td><td>${short$(x.a30)}</td><td>${short$(x.y2036)}</td><td>${escT(x.goalYear)}</td></tr>`).join('')}</tbody></table></div></section>` : ''}
 
-      <!-- 3. Where you stand today -->
-      <h3 class="fin-h" data-rail="1">Today</h3>
-      <div class="fin-grid fin-today" data-rail="2">${s.today.slice(1).map(kpi).join('')}</div>
+        </div>
+        <div class="fin-b fin-b-quick" id="fin-bottom"></div>
+      </div>
+      <!-- Monthly checks removed in v11 (user request). Lifestyle budget removed in v08.
+           (The reader still captures s.warnings and s.budget, so either can come back without a new upload.) -->`;
 
-      ${s.plan.length ? `<h3 class="fin-h">Monthly plan</h3><div class="fin-grid">${s.plan.map(kpi).join('')}</div>` : ''}
-
-      ${s.warnings.length ? `<section class="fin-card" data-rail="3"><div class="fin-card-h"><h3>Monthly checks</h3>
-        <span class="fin-sub">${s.warnings.filter(w => tone(w.status) === 'warn').length} need attention</span></div>
-        <div class="fw-list">${s.warnings.map(w => `<div class="fw-row"><span>${escT(w.name)}</span><span class="fin-chip ${tone(w.status)}">${escT(hide$(w.status))}</span></div>`).join('')}</div></section>` : ''}
-
-      <!-- Lifestyle budget card removed in v08 — category spending lives in Rocket Money.
-           (The reader still captures s.budget, so it can come back without a new upload.) -->`;
-
-    root.innerHTML = dash + `
-      <section class="fin-card fin-quick" id="fin-quick" data-rail="0">
+    const quickHTML = `
+      <section class="fin-card fin-quick" id="fin-quick">
         <div class="fin-card-h"><h3>Quick add</h3><span class="fin-sub" id="fq-count"></span></div>
         <p class="fin-sub" style="margin:-.2rem 0 .8rem">For what Rocket Money can't see — cash, Venmo splits, card sales. Export at month end and paste on <b>Import</b> under your Rocket Money rows.</p>
         <div class="fq-form">
@@ -7458,18 +7513,12 @@ window.addEventListener('beforeunload',e=>{
         </div>
         <div class="fin-status" id="fq-flash"></div>
       </section>`;
+    root.innerHTML = dash;
+    const bottom = root.querySelector('#fin-bottom');
+    if(bottom){ bottom.innerHTML = quickHTML; }
+    else root.insertAdjacentHTML('beforeend', quickHTML);
     document.getElementById('fq-date').value = new Date().toISOString().slice(0,10);
     document.getElementById('fq-amount').addEventListener('keydown', e => { if(e.key === 'Enter') addQuick(); });
-    // wide screens: Quick add, Today and Monthly checks move to a right rail
-    if(window.matchMedia('(min-width:1100px)').matches){
-      const split = document.createElement('div'); split.className = 'bp-split inner fin-split';
-      const main = document.createElement('div'); main.className = 'bp-main';
-      const rail = document.createElement('aside'); rail.className = 'bp-rail';
-      const railNodes = [...root.querySelectorAll(':scope > [data-rail]')].sort((a,b) => a.dataset.rail - b.dataset.rail);
-      main.append(...[...root.childNodes].filter(n => !railNodes.includes(n)));
-      rail.append(...railNodes);
-      split.append(main, rail); root.appendChild(split);
-    }
     renderQuickList();
     drawChart();   // reads clientWidth, which forces layout — no need to wait a frame
   };
