@@ -1897,6 +1897,45 @@ body.dark-mode .fin-eye{background:var(--paper2)}
 .fin-b-progress .fin-h+.fin-card{margin-top:0}
 .fin-progress-card .fp-row:last-child{margin-bottom:0}
 
+/* ── v12: Money — two rows (Today | Goals · Monthly plan | Scenarios); Quick add is a button + panel ─ */
+.fin-b-today{order:1}.fin-b-plan{order:2}.fin-b-goals{order:3}.fin-b-scen{order:4}
+.fin-b-scen .fin-h .fin-sub{font:400 12.5px var(--font-ui);color:var(--ink3);margin-left:4px}
+.fin-b-scen .fin-h+.fin-card{margin-top:0}
+@media (min-width:1100px){
+  .fin-rows{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .fin-b-today{grid-column:1;grid-row:1}  .fin-b-goals{grid-column:2;grid-row:1}
+  .fin-b-plan{grid-column:1;grid-row:2}   .fin-b-scen{grid-column:2;grid-row:2}
+}
+/* the button, next to Update from Excel */
+.fin-meta-actions{position:relative;flex-wrap:wrap}
+.fin-qbtn{display:inline-flex;align-items:center;gap:6px;cursor:pointer;font:600 13px var(--font-ui);padding:9px 16px;border-radius:999px;
+  border:1px solid var(--line);background:var(--paper);color:var(--ink);transition:border-color .15s,color .15s,background .15s}
+body.dark-mode .fin-qbtn{background:var(--paper2)}
+.fin-qbtn:hover,.fin-qbtn.on{border-color:var(--gold);color:var(--gold)}
+.fin-qbtn.on{background:var(--gold-l)}
+.fin-qbadge:empty{display:none}
+.fin-qbadge{min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--gold);color:#fff;font-size:11px;line-height:18px;text-align:center;box-sizing:border-box}
+/* the panel: drops down under the buttons, right-aligned */
+.fin-qpop{position:absolute;top:calc(100% + 10px);right:0;z-index:60;width:min(460px,calc(100vw - 32px))}
+.fin-qpop.hidden{display:none}
+.fin-qpop .fin-quick{margin:0;box-shadow:0 18px 48px rgba(20,16,8,.18),0 2px 8px rgba(20,16,8,.08);max-height:min(72vh,680px);overflow:auto}
+body.dark-mode .fin-qpop .fin-quick{box-shadow:0 18px 48px rgba(0,0,0,.55)}
+.fin-quick .fin-card-h{position:relative;padding-right:34px}
+.fin-qclose{position:absolute;top:-4px;right:-6px;width:32px;height:32px;border:0;border-radius:50%;background:transparent;color:var(--ink3);font-size:15px;cursor:pointer}
+.fin-qclose:hover{background:var(--paper2);color:var(--ink)}
+/* form: two fields per row inside the panel */
+.fin-qpop .fq-form{grid-template-columns:repeat(2,minmax(0,1fr))}
+.fin-qpop .fq-form .fin-dir{width:100%;display:flex}
+.fin-qpop .fq-form #fq-payee,.fin-qpop .fq-form .fq-note,.fin-qpop .fq-form .form-submit{grid-column:1/-1}
+.fin-qpop .fq-form #fq-amount{order:1}.fin-qpop .fq-form #fq-date{order:2}.fin-qpop .fq-form #fq-payee{order:3}
+.fin-qpop .fq-form #fq-cat{order:4}.fin-qpop .fq-form #fq-account{order:5}.fin-qpop .fq-form .fq-note{order:6}.fin-qpop .fq-form .form-submit{order:7}
+/* phone: the panel opens in place, full width, under the buttons */
+@media (max-width:700px){
+  .fin-meta-actions{width:100%}
+  .fin-qpop{position:static;width:100%;flex-basis:100%;margin-top:4px}
+  .fin-qpop .fin-quick{max-height:none;box-shadow:none}
+}
+
 </style>
 </head>
 <body>
@@ -7235,7 +7274,19 @@ window.addEventListener('beforeunload',e=>{
   const CATS = ['Dining & Drinks','Groceries','Shopping','Auto & Transport','Entertainment & Rec.','Travel & Vacation','Gifts','Personal Care',
     'Health & Wellness','Medical','Bills & Utilities','Software & Tech','Education','Charitable Donations','Fees','Cash & Checks','Income','Reimbursement','Investment','Uncategorized'];
   const SPECIAL = {'Pokémon (collectible)':{cat:'Shopping', prefix:'POKEMON '}, 'Family – Mom':{cat:'Gifts', prefix:'TO MOM '}};
-  let qDir = 'out';
+  const localDay = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0,10); };   // today in your time zone, not UTC
+  let qDir = 'out', qOpen = false;
+  window.toggleQuickAdd = function(force){
+    const pop = document.getElementById('fin-qpop'), btn = document.getElementById('fin-qbtn'); if(!pop) return;
+    qOpen = typeof force === 'boolean' ? force : !qOpen;
+    pop.classList.toggle('hidden', !qOpen);
+    if(btn){ btn.classList.toggle('on', qOpen); btn.setAttribute('aria-expanded', qOpen); }
+    if(qOpen) setTimeout(() => document.getElementById('fq-amount')?.focus(), 0); else btn?.focus();
+  };
+  document.addEventListener('keydown', e => { if(e.key === 'Escape' && qOpen) toggleQuickAdd(false); });
+  document.addEventListener('mousedown', e => { if(!qOpen) return;
+    const pop = document.getElementById('fin-qpop'), btn = document.getElementById('fin-qbtn');
+    if(pop && !pop.contains(e.target) && btn && !btn.contains(e.target) && !e.target.closest('.undo-toast, .toast')) toggleQuickAdd(false); });
 
   window.setQuickDir = d => { qDir = d; document.querySelectorAll('.fin-dir-btn').forEach(b => b.classList.toggle('active', b.dataset.dir === d)); };
   window.addQuick = function(){
@@ -7244,7 +7295,7 @@ window.addEventListener('beforeunload',e=>{
     const payee = g('fq-payee').value.trim();
     if(!(amount > 0)){ g('fq-amount').focus(); return; }
     if(!payee){ g('fq-payee').focus(); return; }
-    fin().quick.push({id:Date.now(), date:g('fq-date').value || new Date().toISOString().slice(0,10), dir:qDir, amount:Math.round(amount*100)/100,
+    fin().quick.push({id:Date.now(), date:g('fq-date').value || localDay(), dir:qDir, amount:Math.round(amount*100)/100,
       payee, category:g('fq-cat').value, account:g('fq-account').value.trim() || 'Cash', note:g('fq-note').value.trim(), exportedAt:null});
     ['fq-amount','fq-payee','fq-note'].forEach(id => g(id).value = '');
     save(); renderQuickList();
@@ -7279,7 +7330,7 @@ window.addEventListener('beforeunload',e=>{
     const csv = [RM_HEAD, ...list.map(rmRow)].map(r => r.map(q).join(',')).join('\r\n');
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv'}));
-    a.download = `blueprint-quick-add-${new Date().toISOString().slice(0,10)}.csv`;
+    a.download = `blueprint-quick-add-${localDay()}.csv`;
     document.body.appendChild(a); a.click(); a.remove();
     markExported(list);
     flash(`Downloaded ${list.length} row${list.length > 1 ? 's' : ''}. Paste them on Import below your Rocket Money rows (skip the header).`);
@@ -7299,6 +7350,7 @@ window.addEventListener('beforeunload',e=>{
       + (done.length ? `<details class="fq-done"><summary>${done.length} already exported</summary>${done.map(row).join('')}
           <button class="narrative-btn" onclick="clearExportedQuick()">Clear exported</button></details>` : '');
     const n = document.getElementById('fq-count'); if(n) n.textContent = p.length ? `${p.length} to export` : '';
+    const bd = document.getElementById('fin-qbadge'); if(bd){ bd.textContent = p.length || ''; bd.title = p.length ? `${p.length} to export` : ''; }
     document.querySelectorAll('.fq-export').forEach(b => b.disabled = !p.length);
   }
 
@@ -7416,6 +7468,7 @@ window.addEventListener('beforeunload',e=>{
     const upload = label => `<label class="fin-upload"><input type="file" accept=".xlsx,.xlsm" onchange="importFinanceFile(this)" hidden/>${label}</label>`;
     const days = s && s.lastUpdated ? Math.floor((Date.now() - new Date(s.lastUpdated + 'T12:00:00')) / 864e5) : null;
 
+    const plan = s ? s.plan.filter(k => !/^\s*net worth at \d/i.test(k.label || '')) : [];   // milestones live in Scenarios
     const dash = !s ? `
       <section class="fin-empty">
         <div class="eoy-eyebrow">Connect your model</div>
@@ -7434,6 +7487,8 @@ window.addEventListener('beforeunload',e=>{
                    : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12C3.5 9.6 7.5 5 12 5s8.5 4.6 9.5 7c-1 2.4-5 7-9.5 7s-8.5-4.6-9.5-7z"/><circle cx="12" cy="12" r="3"/></svg>'}
           </button>
           ${upload('⬆ Update from Excel')}
+          <button class="fin-qbtn${qOpen ? ' on' : ''}" id="fin-qbtn" onclick="toggleQuickAdd()" aria-expanded="${qOpen}" aria-controls="fin-qpop">＋ Quick add<span class="fin-qbadge" id="fin-qbadge"></span></button>
+          <div class="fin-qpop${qOpen ? '' : ' hidden'}" id="fin-qpop"></div>
         </div>
       </div>
       <div class="fin-status" id="fin-status"></div>
@@ -7456,9 +7511,9 @@ window.addEventListener('beforeunload',e=>{
           <tbody>${s.forecast.rows.map(r => `<tr><td>${r.year}</td><td>${r.age}</td><td>${money(r.nw)}</td><td>${money(r.liquid)}</td></tr>`).join('')}</tbody></table></details>
       </section>` : ''}
 
-      <!-- v11 layout: below the (untouched) net-worth card + forecast, three top-aligned rows:
-           Today | Goals  ·  Monthly plan | Goal progress  ·  Scenarios (2/3) | Quick add (1/3).
-           Phone: one column — Today, Monthly plan, Goals, Goal progress, Scenarios, Quick add. -->
+      <!-- v12 layout: below the (untouched) net-worth card + forecast, two top-aligned rows:
+           Today | Goals  ·  Monthly plan | Scenarios. Quick add opens from the button next to Update from Excel.
+           Phone: one column — Today, Monthly plan, Goals, Scenarios. -->
       <div class="fin-rows">
         <div class="fin-b fin-b-today">
       <h3 class="fin-h">Today</h3>
@@ -7470,29 +7525,24 @@ window.addEventListener('beforeunload',e=>{
 
         </div>
         <div class="fin-b fin-b-plan">
-      ${s.plan.length ? `<h3 class="fin-h">Monthly plan</h3><div class="fin-grid">${s.plan.map(kpi).join('')}</div>` : ''}
-
-        </div>
-        <div class="fin-b fin-b-progress">
-      ${s.progress.length ? `<h3 class="fin-h">Goal progress</h3><section class="fin-card fin-progress-card">
-        ${s.progress.map(p => `<div class="fp-row"><div class="fb-top"><span class="fb-cat">${escT(p.goal)}</span><span class="fb-nums"><b>${escT(hide$(p.today))}</b> of ${escT(hide$(p.target))}</span></div>
-          <div class="fin-bar big ${p.pct > 1 && /lifestyle/i.test(p.goal) ? 'warn' : ''}"><div style="width:${Math.min(100, p.pct*100)}%"></div></div></div>`).join('')}</section>` : ''}
+      ${plan.length ? `<h3 class="fin-h">Monthly plan</h3><div class="fin-grid">${plan.map(kpi).join('')}</div>` : ''}
 
         </div>
         <div class="fin-b fin-b-scen">
-      ${s.forecast.scen.length ? `<section class="fin-card"><div class="fin-card-h"><h3>Scenarios</h3><span class="fin-sub">Net worth by milestone</span></div>
+      ${s.forecast.scen.length ? `<h3 class="fin-h">Scenarios <span class="fin-sub">· net worth by milestone</span></h3><section class="fin-card fin-scen-card">
         <div class="fin-scroll"><table class="fs-table"><thead><tr><th>Path · scenario</th><th>Age 25</th><th>Age 27</th><th>Age 30</th><th>2036</th><th>Hits goal</th></tr></thead>
         <tbody>${s.forecast.scen.map(x => `<tr class="${x.name.includes(s.forecast.scenario) && x.name.startsWith(/move/i.test(s.forecast.path) ? 'Move' : 'Stay') ? 'sel' : ''}"><td>${escT(x.name)}</td><td>${short$(x.a25)}</td><td>${short$(x.a27)}</td><td>${short$(x.a30)}</td><td>${short$(x.y2036)}</td><td>${escT(x.goalYear)}</td></tr>`).join('')}</tbody></table></div></section>` : ''}
 
         </div>
-        <div class="fin-b fin-b-quick" id="fin-bottom"></div>
       </div>
-      <!-- Monthly checks removed in v11 (user request). Lifestyle budget removed in v08.
-           (The reader still captures s.warnings and s.budget, so either can come back without a new upload.) -->`;
+      <!-- Removed at the user's request: Goal progress + "Net worth at 25/27/30" plan tiles (v12, repeated the
+           forecast/scenarios), Monthly checks (v11), Lifestyle budget (v08). The reader still captures
+           s.progress, s.warnings and s.budget, so any of them can come back without a new upload. -->`;
 
     const quickHTML = `
       <section class="fin-card fin-quick" id="fin-quick">
-        <div class="fin-card-h"><h3>Quick add</h3><span class="fin-sub" id="fq-count"></span></div>
+        <div class="fin-card-h"><h3>Quick add</h3><span class="fin-sub" id="fq-count"></span>
+          <button class="fin-qclose" onclick="toggleQuickAdd(false)" aria-label="Close Quick add">✕</button></div>
         <p class="fin-sub" style="margin:-.2rem 0 .8rem">For what Rocket Money can't see — cash, Venmo splits, card sales. Export at month end and paste on <b>Import</b> under your Rocket Money rows.</p>
         <div class="fq-form">
           <div class="log-type fin-dir"><button class="log-type-btn fin-dir-btn ${qDir === 'out' ? 'active' : ''}" data-dir="out" onclick="setQuickDir('out')">− Money out</button>
@@ -7514,10 +7564,10 @@ window.addEventListener('beforeunload',e=>{
         <div class="fin-status" id="fq-flash"></div>
       </section>`;
     root.innerHTML = dash;
-    const bottom = root.querySelector('#fin-bottom');
-    if(bottom){ bottom.innerHTML = quickHTML; }
-    else root.insertAdjacentHTML('beforeend', quickHTML);
-    document.getElementById('fq-date').value = new Date().toISOString().slice(0,10);
+    const pop = root.querySelector('#fin-qpop');
+    if(pop){ pop.innerHTML = quickHTML; }
+    else root.insertAdjacentHTML('beforeend', quickHTML);   // no snapshot yet: keep Quick add on the page
+    document.getElementById('fq-date').value = localDay();
     document.getElementById('fq-amount').addEventListener('keydown', e => { if(e.key === 'Enter') addQuick(); });
     renderQuickList();
     drawChart();   // reads clientWidth, which forces layout — no need to wait a frame
